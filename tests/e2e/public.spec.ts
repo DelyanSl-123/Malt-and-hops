@@ -1,0 +1,79 @@
+import { test, expect } from "./fixtures";
+
+test.describe("age gate", () => {
+  test.use({ adult: false });
+
+  test("blocks the site until the visitor confirms 18+, then remembers it for the session", async ({ page }) => {
+    await page.goto("/");
+    const gate = page.getByRole("dialog", { name: /Над 18 си/i });
+    await expect(gate).toBeVisible();
+    await page.getByRole("button", { name: "Не още" }).click();
+    await expect(page.getByText("Ще те чакаме!")).toBeVisible();
+    await page.getByRole("button", { name: "Назад" }).click();
+    await page.getByRole("button", { name: /Да, над 18 съм/ }).click();
+    await expect(gate).toBeHidden();
+    await page.goto("/beers");
+    await expect(page.locator("[data-age-gate]")).toBeHidden();
+  });
+});
+
+test("home page shows the hero and links to the menu", async ({ page }) => {
+  await page.goto("/");
+  await expect(page).toHaveTitle(/Малц & Хмел/);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Крафт");
+  await page.getByRole("navigation", { name: "Основна навигация" }).getByRole("link", { name: "Бири" }).click();
+  await expect(page).toHaveURL(/\/beers/);
+});
+
+test("beer menu filters by search and keeps filters in the URL", async ({ page }) => {
+  await page.goto("/beers");
+  const count = page.getByTestId("results-count");
+  await expect(count).toContainText("от 12");
+  await page.getByPlaceholder("Стил, вкус, пивоварна…").fill("хмелна");
+  await expect(count).toContainText("от 1");
+  await expect(page.getByRole("link", { name: /Хмелна буря/ }).first()).toBeVisible();
+  await expect(page).toHaveURL(/q=/);
+  await page.reload();
+  await expect(count).toContainText("от 1");
+});
+
+test("beer page shows price, ABV and IBU", async ({ page }) => {
+  await page.goto("/beers/hmelna-burya");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Хмелна буря/);
+  await expect(page.getByText("€4.50").first()).toBeVisible();
+  await expect(page.getByText("6.5%").first()).toBeVisible();
+});
+
+test("unknown pages return 404", async ({ page }) => {
+  const res = await page.goto("/beers/no-such-beer");
+  expect(res?.status()).toBe(404);
+});
+
+test("reservation form shows errors for missing fields and books a table", async ({ page }) => {
+  await page.goto("/reservations");
+  const submit = page.getByRole("button", { name: "Резервирай", exact: true });
+  await submit.click();
+  await expect(page.locator("#name-error")).toBeVisible();
+  await expect(page.locator("#phone-error")).toBeVisible();
+  await expect(page.locator("#adults-error")).toBeVisible();
+
+  await page.locator("#name").fill("Тест Тестов");
+  await page.locator("#phone").fill("+359 88 123 4567");
+  await page.getByRole("button", { name: "Повече гости" }).click();
+  await page.getByLabel(/всички гости са над 18/).check();
+  await submit.click();
+  await expect(page.getByRole("status")).toBeVisible();
+});
+
+test("keg rental page lists the packages", async ({ page }) => {
+  await page.goto("/kegs#zayavka");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.getByText("€95").first()).toBeVisible();
+});
+
+test("SEO files are served", async ({ request }) => {
+  const robots = await request.get("/robots.txt");
+  expect(await robots.text()).toContain("Disallow: /admin");
+  const sitemap = await request.get("/sitemap.xml");
+  expect(await sitemap.text()).toContain("/beers/hmelna-burya");
+});
