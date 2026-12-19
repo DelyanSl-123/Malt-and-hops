@@ -10,7 +10,8 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test --trace off"
+    "test:e2e": "playwright test --trace off",
+    "verify:supabase": "node --env-file-if-exists=.env.local scripts/verify-supabase.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
