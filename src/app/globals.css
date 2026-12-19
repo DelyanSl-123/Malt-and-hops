@@ -1,0 +1,265 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens from Figma, file "Малц и Хмел", v2 (Зелено & злато).
+ * Variables collection „Тема“, modes "Зелена тъмна" (default) and "Зелена светла".
+ */
+:root,
+[data-theme="dark"] {
+  --bg: #142d25;
+  --surface: #244638;
+  --surface-2: #2e5546;
+  --border: #2f5243;
+  --text: #f4e8ce;
+  --text-muted: #c9bfa6;
+  --accent: #c89b50;
+  --accent-text: #d8ae66;
+  --on-accent: #142d25;
+  --hot: #d9361f;
+  --header: #242a26;
+  --header-text: #f4e8ce;
+  --logo-bg: #142d25;
+  --section-alt: #244638;
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --bg: #f4e8ce;
+  --surface: #fbf5e8;
+  --surface-2: #eadbb8;
+  --border: #dccba6;
+  --text: #242a26;
+  --text-muted: #4e5a52;
+  --accent: #c89b50;
+  --accent-text: #8a6526;
+  --on-accent: #142d25;
+  --hot: #c8301b;
+  --header: #f4e8ce;
+  --header-text: #242a26;
+  --logo-bg: #142d25;
+  --section-alt: #fbf5e8;
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--border);
+  --color-fg: var(--text);
+  --color-muted: var(--text-muted);
+  --color-accent: var(--accent);
+  --color-accent-text: var(--accent-text);
+  --color-on-accent: var(--on-accent);
+  --color-hot: var(--hot);
+  --color-header: var(--header);
+  --color-header-fg: var(--header-text);
+  --color-logo-bg: var(--logo-bg);
+  --color-section-alt: var(--section-alt);
+  --color-cream: #f4e8ce;
+  --color-forest: #142d25;
+  --color-bottle: #244638;
+  --color-graphite: #242a26;
+
+  --font-display: var(--font-unbounded), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+
+  --radius-card: 1.25rem;
+  --radius-panel: 2rem;
+
+  --animate-marquee: marquee 28s linear infinite;
+  --animate-kenburns: kenburns 18s ease-in-out infinite alternate;
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes kenburns {
+  from {
+    transform: scale(1.02) translate3d(0, 0, 0);
+  }
+  to {
+    transform: scale(1.12) translate3d(-2%, -1.5%, 0);
+  }
+}
+
+@layer base {
+  html {
+    background: var(--bg);
+    color: var(--text);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    font-weight: 500;
+    background: var(--bg);
+    color: var(--text);
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  input,
+  textarea,
+  select {
+    font: inherit;
+  }
+}
+
+@layer components {
+  .display-xl {
+    font-family: var(--font-display);
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: -0.02em;
+    line-height: 0.95;
+    font-size: clamp(3rem, 9vw, 6rem);
+  }
+
+  .display-l {
+    font-family: var(--font-display);
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: -0.015em;
+    line-height: 1;
+    font-size: clamp(2.25rem, 5vw, 3.5rem);
+  }
+
+  .heading {
+    font-family: var(--font-display);
+    font-weight: 700;
+    line-height: 1.15;
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent-text);
+  }
+
+  .eyebrow::before {
+    content: "";
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 9999px;
+    background: var(--accent);
+  }
+
+  .label {
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .container-site {
+    width: 100%;
+    max-width: 1440px;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+
+  @media (min-width: 768px) {
+    .container-site {
+      padding-inline: 2rem;
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .container-site {
+      padding-inline: 3.5rem;
+    }
+  }
+
+  .field {
+    width: 100%;
+    border-radius: 1rem;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    padding: 0.95rem 1.25rem;
+    color: var(--text);
+    transition:
+      border-color 0.15s,
+      box-shadow 0.15s;
+  }
+
+  .field::placeholder {
+    color: var(--text-muted);
+    opacity: 0.8;
+  }
+
+  .field:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent);
+  }
+
+  .field[aria-invalid="true"] {
+    border-color: var(--hot);
+  }
+}
+
+/* Age gate: hidden as soon as the inline head script marks the session as confirmed. */
+html[data-age="ok"] [data-age-gate] {
+  display: none;
+}
+
+html:not([data-age="ok"]):has([data-age-gate]) body {
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Dual range slider thumbs (beer menu filters). */
+.range-thumb::-webkit-slider-thumb {
+  pointer-events: auto;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: var(--accent);
+  border: 3px solid var(--surface);
+  cursor: grab;
+}
+.range-thumb::-moz-range-thumb {
+  pointer-events: auto;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: var(--accent);
+  border: 3px solid var(--surface);
+  cursor: grab;
+}
+.range-thumb:focus-visible::-webkit-slider-thumb {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
