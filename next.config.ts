@@ -18,6 +18,9 @@ const securityHeaders = [
   // Script and style sources are left open (Next.js inlines its bootstrap scripts);
   // this only blocks framing by other sites, <base> hijacking and plugins.
   { key: "Content-Security-Policy", value: "frame-ancestors 'self'; base-uri 'self'; object-src 'none'" },
+  // Asks AI vendors not to use text and images for training. Not a standard: the 403 for AI
+  // bots in src/proxy.ts and robots.txt do the real work. No "noindex": Google stays.
+  { key: "X-Robots-Tag", value: "noai, noimageai" },
 ];
 
 /**

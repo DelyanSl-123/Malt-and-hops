@@ -1,6 +1,7 @@
 // AI crawlers and chatbot fetchers (web-auth-security skill). Normal search engines (Googlebot,
 // Bingbot) and link previews (facebookexternalhit, Twitterbot, LinkedInBot) are NOT here.
 // The list changes over time: re-check the vendors' crawler documentation when touching this.
+// Last checked 2026-12-20 (Search Engine Journal's AI crawler list, Nov 2026).
 
 export const AI_BOTS = {
   /** Collect pages to train models. */
@@ -8,14 +9,18 @@ export const AI_BOTS = {
     "GPTBot", "ClaudeBot", "anthropic-ai", "Google-Extended", "Applebot-Extended",
     "meta-externalagent", "CCBot", "Bytespider", "Amazonbot", "cohere-ai",
     "cohere-training-data-crawler", "MistralAI-Training", "AI2Bot", "Diffbot",
+    "ElevenlabsCrawler", "Reflectionbot", "Google-CloudVertexBot",
   ],
   /** Index pages for AI search answers. */
   search: [
     "OAI-SearchBot", "Claude-SearchBot", "PerplexityBot", "meta-webindexer",
-    "MistralAI-Index", "Amzn-SearchBot", "DuckAssistBot", "YouBot",
+    "MistralAI-Index", "Amzn-SearchBot", "DuckAssistBot", "YouBot", "ExaSearchBot",
   ],
   /** Fetch a page live when a chatbot user asks about it (often ignore robots.txt). */
-  userFetch: ["ChatGPT-User", "Claude-User", "Claude-Web", "Perplexity-User", "meta-externalfetcher", "MistralAI-User"],
+  userFetch: [
+    "ChatGPT-User", "Claude-User", "Claude-Web", "Claude-Agent", "Perplexity-User", "meta-externalfetcher",
+    "MistralAI-User", "Amzn-User", "Google-Agent", "Google-GeminiNotebook", "Gemini-Deep-Research", "GrokBot-LinkPreview",
+  ],
 } as const;
 
 export type AiBotGroup = keyof typeof AI_BOTS;

@@ -116,7 +116,9 @@ export function SecurityPanel() {
           <ul className="mt-4 divide-y divide-line rounded-[var(--radius-card)] bg-surface">
             {events.map((e, i) => (
               <li key={i} className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 text-sm">
-                <span className={e.result === "success" ? "" : "font-bold text-hot"}>{actionLabel(e.action)}</span>
+                <span className={e.result === "success" ? "" : "font-bold text-hot"}>{actionLabel(e.action)}
+                  {e.result === "failure" ? " (неуспешно)" : e.result === "blocked" ? " (спряно)" : ""}
+                </span>
                 <time dateTime={e.at} className="text-muted">
                   {new Date(e.at).toLocaleString("bg-BG", { timeZone: "Europe/Sofia", dateStyle: "short", timeStyle: "short" })}
                 </time>
