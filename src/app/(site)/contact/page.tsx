@@ -23,7 +23,7 @@ export default async function ContactPage() {
   const s = await getSettings();
   const directions = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(s.map_query)}`;
   const items = [
-    { icon: MapPin, title: `${s.address}, ${s.city}`, sub: s.address_note, href: directions },
+    { icon: MapPin, title: `${s.address}, ${s.city}`, sub: s.address_note ? `Пояснение: ${s.address_note}` : "", href: directions },
     { icon: Clock, title: s.hours, sub: s.hours_note },
     { icon: Phone, title: s.phone, sub: "Групи 10+ – обади се", href: telHref(s.phone) },
     ...socialLinks(s).map((l) => ({

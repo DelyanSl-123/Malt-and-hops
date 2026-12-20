@@ -59,6 +59,7 @@ export async function Footer() {
             <address className="mt-4 space-y-2.5 text-[15px] not-italic">
               <p>
                 {s.address}, {s.city}
+                {s.address_note && <span className="block text-sm text-muted">Пояснение: {s.address_note}</span>}
               </p>
               <p>{s.hours}</p>
               <p>
