@@ -1,14 +1,14 @@
 // Browser-side stand-in for src/lib/actions/public.ts, used only in the static
+// Imports use the @/ alias: this file is copied to another folder for the static build.
 // GitHub Pages demo (scripts/prepare-static-export.mjs swaps it in), where there
 // is no server to run server actions. Same function names and return shapes.
 //
 // With Supabase configured, the forms insert straight into Supabase with the public
-// key: Row Level Security already lets anonymous visitors create reservations,
-// keg requests and contact messages (status "new", no user id), and nothing else.
+// key: Row Level Security lets visitors create reservations, keg requests and contact
+// messages (status "new"), linked to their own user id when they are signed in.
 // Without Supabase, the forms validate and answer, but nothing is saved.
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import type { FormState } from "../form-state";
-import { isSupabaseConfigured, supabaseAnonKey, supabaseUrl } from "../supabase/config";
+import type { FormState } from "@/lib/form-state";
+import { browserClient, currentBrowserUser } from "@/lib/static/browser-client";
 import {
   contactRow,
   contactSchema,
@@ -16,23 +16,20 @@ import {
   formDataToObject,
   kegRequestSchema,
   reservationSchema,
-} from "../validation";
-
-let client: SupabaseClient | null = null;
-function browserClient(): SupabaseClient | null {
-  if (!isSupabaseConfigured) return null;
-  client ??= createClient(supabaseUrl, supabaseAnonKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
-  return client;
-}
+} from "@/lib/validation";
 
 const SAVE_FAILED = "Нещо се обърка и заявката не е записана. Опитай пак или ни се обади.";
 const DEMO_NOTE = " (Демо версия: заявката не е записана.)";
 
+/** Signed-in visitor's id, so the request shows up in their profile. */
+async function myId(): Promise<string | null> {
+  return (await currentBrowserUser())?.id ?? null;
+}
+
 async function insert(table: string, row: Record<string, unknown>): Promise<"saved" | "demo" | "failed"> {
   const db = browserClient();
   if (!db) return "demo";
+  // No .select() after the insert: guests may create rows but not read them back.
   const { error } = await db.from(table).insert(row);
   if (error) {
     console.error(`[${table}]`, error);
@@ -55,7 +52,7 @@ export async function submitReservation(_prev: FormState, formData: FormData): P
     email: data.email ?? null,
     note: data.note ?? null,
     event_id: data.event_id ?? null,
-    user_id: null,
+    user_id: await myId(),
     status: "new",
   });
   if (result === "failed") return { status: "error", message: SAVE_FAILED, values };
@@ -82,7 +79,7 @@ export async function submitKegRequest(_prev: FormState, formData: FormData): Pr
     note: data.note ?? null,
     beer_preference: data.beer_preference ?? null,
     address: data.delivery ? (data.address ?? null) : null,
-    user_id: null,
+    user_id: await myId(),
     status: "new",
   });
   if (result === "failed") return { status: "error", message: SAVE_FAILED, values };
@@ -105,15 +102,21 @@ export async function submitContact(_prev: FormState, formData: FormData): Promi
   return { status: "success", message: "Благодарим! Отговаряме до 24 часа." + (result === "demo" ? DEMO_NOTE : "") };
 }
 
-/** No accounts in the static demo. */
 export async function getMyContact(): Promise<{ name: string; phone: string; email: string } | null> {
-  return null;
+  const user = await currentBrowserUser();
+  return user ? { name: user.full_name, phone: user.phone, email: user.email } : null;
 }
 
-export async function cancelMyReservation(_id: string): Promise<{ ok: boolean; message?: string }> {
-  return { ok: false, message: "Профилите не работят в демо версията." };
+export async function cancelMyReservation(id: string): Promise<{ ok: boolean; message?: string }> {
+  const db = browserClient();
+  if (!db || !(await currentBrowserUser())) return { ok: false, message: "Влез отново." };
+  const { error } = await db.rpc("cancel_my_reservation", { target: id });
+  if (error) return { ok: false, message: "Резервацията не може да бъде отказана." };
+  return { ok: true };
 }
 
+/** Minimal session info for the header. */
 export async function whoAmI(): Promise<{ name: string; role: string } | null> {
-  return null;
+  const user = await currentBrowserUser();
+  return user ? { name: user.full_name, role: user.role } : null;
 }

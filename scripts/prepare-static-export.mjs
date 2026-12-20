@@ -1,12 +1,15 @@
 // Turns the working tree into the static GitHub Pages demo. Run only on a throwaway
 // checkout (the Pages workflow does it on the CI runner): it DELETES the server-only
 // parts of the app, which a static export cannot contain:
-//   - login, registration, client profile, admin panel, auth callback, proxy
+//   - admin panel, auth callback, proxy
 //   - robots.txt and sitemap.xml (generated per request; the demo is noindex anyway)
 //   - the "use cache" directives in src/lib/data.ts: static export does not support
 //     Cache Components yet (next.config.ts turns them off), and the data is read
 //     once at build time anyway
-//   - the server actions of the public forms, replaced by src/lib/static/public-actions.ts
+//   - the server actions of the public and account forms, replaced by their browser
+//     versions in src/lib/static/ (Supabase Auth + RLS straight from the browser)
+//   - the login and profile pages, which read the session on the server, replaced by
+//     src/lib/static/pages/* (registration and "forgot password" work as they are)
 // The normal `npm run build` (server, for real hosting) never runs this.
 import { copyFileSync, existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -20,9 +23,6 @@ const root = process.cwd();
 const serverOnly = [
   "src/app/admin",
   "src/app/auth",
-  "src/app/(site)/account",
-  "src/app/(site)/login",
-  "src/app/(site)/register",
   "src/proxy.ts",
   "src/app/robots.ts",
   "src/app/sitemap.ts",
@@ -36,8 +36,17 @@ for (const path of serverOnly) {
   }
 }
 
-copyFileSync(join(root, "src/lib/static/public-actions.ts"), join(root, "src/lib/actions/public.ts"));
-console.log("replaced src/lib/actions/public.ts with the browser version");
+const replacements = [
+  ["src/lib/static/public-actions.ts", "src/lib/actions/public.ts"],
+  ["src/lib/static/auth-actions.ts", "src/lib/actions/auth.ts"],
+  ["src/lib/static/pages/login.tsx", "src/app/(site)/login/page.tsx"],
+  ["src/lib/static/pages/account.tsx", "src/app/(site)/account/page.tsx"],
+  ["src/lib/static/pages/account-password.tsx", "src/app/(site)/account/password/page.tsx"],
+];
+for (const [from, to] of replacements) {
+  copyFileSync(join(root, from), join(root, to));
+  console.log(`replaced ${to} with the browser version`);
+}
 
 const dataFile = join(root, "src/lib/data.ts");
 const data = readFileSync(dataFile, "utf8");

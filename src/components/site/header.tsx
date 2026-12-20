@@ -12,7 +12,6 @@ import { InstagramIcon } from "./icons";
 import { AccountLink } from "./account-link";
 import { buttonClass } from "../ui/button";
 import { cn } from "../ui/cn";
-import { isStaticDemo } from "@/lib/base-path";
 import { telHref } from "@/lib/business";
 
 export function Header({ instagram, phone }: { instagram: string; phone: string }) {
@@ -151,11 +150,9 @@ export function Header({ instagram, phone }: { instagram: string; phone: string 
                   <Phone className="size-5" aria-hidden /> {phone}
                 </a>
               )}
-              {!isStaticDemo && (
-                <Link href="/account" className={buttonClass("outline", "lg")}>
-                  <UserRound className="size-5" aria-hidden /> Вход / Моят профил
-                </Link>
-              )}
+              <Link href="/account" className={buttonClass("outline", "lg")}>
+                <UserRound className="size-5" aria-hidden /> Вход / Моят профил
+              </Link>
               <a
                 href={`https://www.instagram.com/${instagram}/`}
                 target="_blank"
