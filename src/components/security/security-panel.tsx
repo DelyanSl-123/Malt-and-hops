@@ -31,6 +31,9 @@ function go(path: string) {
 
 const card = "rounded-[var(--radius-card)] bg-surface p-6";
 
+/** Shown when a step fails on the network or the database (never leave the button spinning). */
+const FAILED = "Не успяхме да завършим стъпката. Опресни страницата: ако двуфакторният вход е включен, създай нови резервни кодове.";
+
 /** "My account → Security": two-factor sign-in (authenticator app + recovery codes) and recent sign-ins. */
 export function SecurityPanel() {
   const params = useSearchParams();
@@ -142,7 +145,7 @@ function Status({ user, onEnable, onManage }: { user: User; onEnable: (v: View) 
   async function start() {
     setPending(true);
     setError(undefined);
-    const r = await beginTwoFactorSetup();
+    const r = await beginTwoFactorSetup().catch(() => ({ ok: false as const, message: FAILED }));
     setPending(false);
     if (!r.ok) return setError(r.message);
     onEnable({ step: "setup", setup: r });
@@ -213,7 +216,7 @@ function SetupStep({ setup, onDone, onCancel }: { setup: Setup; onDone: (codes: 
     e.preventDefault();
     setPending(true);
     setError(undefined);
-    const r = await confirmTwoFactorSetup(setup.factorId, code);
+    const r = await confirmTwoFactorSetup(setup.factorId, code).catch(() => ({ ok: false as const, message: FAILED }));
     setPending(false);
     if (r.ok) onDone(r.codes);
     else {
@@ -353,7 +356,7 @@ function ConfirmWithCode({
     if (!password) return setErrors({ password: "Въведи паролата си." });
     setPending(true);
     setErrors({});
-    const r = await action(password, code);
+    const r = await action(password, code).catch(() => ({ ok: false as const, message: FAILED, field: undefined }));
     setPending(false);
     if (r.ok) return onDone(r.codes);
     setErrors(r.field ? { [r.field]: r.message } : { form: r.message });

@@ -34,7 +34,11 @@ export function TwoFactorStep() {
     e.preventDefault();
     setPending(true);
     setError(undefined);
-    const r = await verifySecondFactor(code, next);
+    const r = await verifySecondFactor(code, next).catch(() => ({
+      ok: false as const,
+      message: "Не успяхме да проверим кода. Опитай пак след малко.",
+      restart: false,
+    }));
     if (r.ok) {
       go(r.next);
       return;
