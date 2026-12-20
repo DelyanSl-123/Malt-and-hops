@@ -143,7 +143,8 @@ describe("AI bots", () => {
     expect(matchAiBot("Google-Extended")).toBeNull();
   });
   it("blocks only the configured groups", () => {
-    expect(aiBotGroups(undefined)).toEqual(["training", "search", "userFetch"]);
+    expect(aiBotGroups(undefined)).toEqual(["training"]);
+    expect(aiBotGroups("training,search,userFetch")).toEqual(["training", "search", "userFetch"]);
     expect(aiBotGroups("training")).toEqual(["training"]);
     expect(aiBotGroups("none")).toEqual([]);
     expect(aiBotGroups("training, nonsense")).toEqual(["training"]);

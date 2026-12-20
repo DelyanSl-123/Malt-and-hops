@@ -151,8 +151,10 @@ Redirect URLs `https://delyansl-123.github.io/Malt-and-hops/**`. Вграден�
   `select public.audit_purge(365);` (pg_cron няма в проекта, пуска се ръчно или по график).
 - **Ограничения на опитите:** вход 8/15 мин на профил и 20/15 мин на IP, код 5 опита.
 - **AI ботове:** `robots.txt` + 403 в `src/proxy.ts` (с `no-store`, `Vary: User-Agent`; `robots.txt`
-  остава достъпен) + `X-Robots-Tag: noai, noimageai`. Google, Bing и прегледите на линкове във
-  Facebook/LinkedIn/X не се блокират. Групите се избират с `AI_BOT_BLOCK` (вж. `.env.example`).
+  остава достъпен) + `X-Robots-Tag: noai, noimageai`. По подразбиране се блокират само ботовете,
+  които събират данни за обучение (GPTBot, ClaudeBot, CCBot, Bytespider…); ChatGPT, Claude и
+  Perplexity могат да четат сайта, за да показват бара в отговорите си. Google, Bing и прегледите на
+  линкове във Facebook/LinkedIn/X не се блокират. Групите се сменят с `AI_BOT_BLOCK` (вж. `.env.example`).
   На GitHub Pages няма сървър: там работи само `noai` meta тагът.
 - **Тестове:** `npm test` (TOTP по RFC 6238, сесии 29:59/30:00, кодове, ботове, журнал),
   `tests/e2e/security.spec.ts`, и SQL проверките на миграцията върху временен Postgres:
