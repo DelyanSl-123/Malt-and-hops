@@ -2,7 +2,9 @@
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { emailSchema, loginSchema, passwordSchema, profileSchema, registerSchema } from "../auth-schemas";
+import { emailSchema, loginSchema, profileSchema } from "../auth-schemas";
+import { normalizePassword } from "../password-policy";
+import { SIGN_UP_SENT, checkNewPassword, checkSignUp, signUpErrorMessage } from "../sign-up";
 import { DEMO_COOKIE, getCurrentUser, safeNext } from "../auth";
 import { demoId, demoStore } from "../demo-store";
 import type { FormState } from "../form-state";
@@ -12,7 +14,6 @@ import { siteUrl } from "../site";
 import { fieldErrors, formDataToObject } from "../validation";
 
 const email = emailSchema;
-const password = passwordSchema;
 
 function demoSession(id: string) {
   return cookies().then((c) =>
@@ -36,7 +37,7 @@ export async function signIn(_prev: FormState, fd: FormData): Promise<FormState>
   let role = "client";
   const db = await serverClient();
   if (db) {
-    const { data, error } = await db.auth.signInWithPassword({ email: parsed.data.email, password: parsed.data.password });
+    const { data, error } = await db.auth.signInWithPassword({ email: parsed.data.email, password: normalizePassword(parsed.data.password) });
     if (error || !data.user) {
       const unconfirmed = error?.code === "email_not_confirmed";
       return {
@@ -48,7 +49,7 @@ export async function signIn(_prev: FormState, fd: FormData): Promise<FormState>
     const { data: profile } = await db.from("profiles").select("role").eq("id", data.user.id).maybeSingle();
     role = profile?.role ?? "client";
   } else {
-    const u = demoStore().users.find((x) => x.email === parsed.data.email && x.password === parsed.data.password);
+    const u = demoStore().users.find((x) => x.email === parsed.data.email && x.password === normalizePassword(parsed.data.password));
     if (!u) return { status: "error", message: "Грешен имейл или парола.", values: keep };
     await demoSession(u.id);
     role = u.role;
@@ -57,49 +58,41 @@ export async function signIn(_prev: FormState, fd: FormData): Promise<FormState>
 }
 
 export async function signUp(_prev: FormState, fd: FormData): Promise<FormState> {
-  const values = formDataToObject(fd, ["full_name", "phone", "email", "password", "adult"]);
-  const parsed = registerSchema.safeParse(values);
-  const { password: _pw, ...keep } = values;
-  if (!parsed.success) return { status: "error", errors: fieldErrors(parsed.error), values: keep };
-  if (!rateLimit(`signup:${parsed.data.email}`, 3, 60 * 60 * 1000)) {
+  const check = await checkSignUp(fd);
+  if (check.kind === "bot") return { status: "success", message: SIGN_UP_SENT };
+  if (check.kind === "invalid") return check.state;
+  const { data: input, captchaToken, keep } = check;
+  if (!rateLimit(`signup:${input.email}`, 3, 60 * 60 * 1000)) {
     return { status: "error", message: "Твърде много опити. Опитай по-късно.", values: keep };
   }
 
   const db = await serverClient();
   if (db) {
     const { data, error } = await db.auth.signUp({
-      email: parsed.data.email,
-      password: parsed.data.password,
+      email: input.email,
+      password: input.password,
       options: {
-        data: { full_name: parsed.data.full_name, phone: parsed.data.phone },
+        data: { full_name: input.full_name, phone: input.phone },
         emailRedirectTo: `${siteUrl}/auth/callback?next=/account`,
+        captchaToken,
       },
     });
-    if (error) {
-      const taken = error.code === "user_already_exists";
-      return {
-        status: "error",
-        message: taken ? "Вече има профил с този имейл. Влез или смени паролата." : "Регистрацията не успя. Опитай пак.",
-        values: keep,
-      };
-    }
-    if (!data.session) {
-      return { status: "success", message: "Изпратихме ти имейл. Натисни линка в него, за да активираш профила си." };
-    }
+    if (error) return { status: "error", message: signUpErrorMessage(error), values: keep };
+    if (!data.session) return { status: "success", message: SIGN_UP_SENT };
     redirect("/account");
   }
 
   const store = demoStore();
-  if (store.users.some((u) => u.email === parsed.data.email)) {
+  if (store.users.some((u) => u.email === input.email)) {
     return { status: "error", message: "Вече има профил с този имейл. Влез или смени паролата.", values: keep };
   }
   const id = demoId("u");
   store.users.push({
     id,
-    email: parsed.data.email,
-    password: parsed.data.password,
-    full_name: parsed.data.full_name,
-    phone: parsed.data.phone,
+    email: input.email,
+    password: input.password,
+    full_name: input.full_name,
+    phone: input.phone,
     role: "client",
     created_at: new Date().toISOString(),
   });
@@ -146,15 +139,18 @@ export async function requestPasswordReset(_prev: FormState, fd: FormData): Prom
 export async function changePassword(_prev: FormState, fd: FormData): Promise<FormState> {
   const user = await getCurrentUser();
   if (!user) redirect("/login?next=/account/password");
-  const parsed = password.safeParse(fd.get("password"));
-  if (!parsed.success) return { status: "error", errors: { password: parsed.error.issues[0].message } };
+  const check = await checkNewPassword(fd, { email: user.email, name: user.full_name });
+  if (!check.ok) return check.state;
   const db = await serverClient();
   if (db) {
-    const { error } = await db.auth.updateUser({ password: parsed.data });
-    if (error) return { status: "error", message: "Паролата не беше сменена. Опитай с друга." };
+    const { error } = await db.auth.updateUser({ password: check.password });
+    if (error) {
+      const same = error.code === "same_password";
+      return { status: "error", message: same ? "Новата парола трябва да е различна от старата." : "Паролата не беше сменена. Опитай с друга." };
+    }
   } else {
     const u = demoStore().users.find((x) => x.id === user.id);
-    if (u) u.password = parsed.data;
+    if (u) u.password = check.password;
   }
   return { status: "success", message: "Паролата е сменена." };
 }

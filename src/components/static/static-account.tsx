@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import type { Reservation } from "@/lib/types";
 import { browserClient } from "@/lib/static/browser-client";
 import { sofiaToday } from "@/lib/validation";
+import { PasswordForm } from "@/components/forms/auth-forms";
 import { AccountView, type AccountKegRequest } from "@/components/site/account-view";
 import { useRequiredBrowserUser } from "./use-browser-user";
 
@@ -65,8 +66,8 @@ export function StaticAccount() {
   );
 }
 
-/** Static demo version of the password page guard. */
-export function StaticPasswordGuard({ children }: { children: React.ReactNode }) {
+/** Static demo version of the password page: guests go to login, the form knows the user for its rules. */
+export function StaticPasswordForm() {
   const user = useRequiredBrowserUser("/account/password/");
-  return user ? children : <p className="text-muted">Зареждаме…</p>;
+  return user ? <PasswordForm email={user.email} name={user.full_name} /> : <p className="text-muted">Зареждаме…</p>;
 }

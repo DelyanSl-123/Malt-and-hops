@@ -7,8 +7,8 @@ import { PasswordForm } from "@/components/forms/auth-forms";
 export const metadata: Metadata = { title: "Смяна на парола", robots: { index: false } };
 
 async function Guard() {
-  await requireUser("/account/password");
-  return <PasswordForm />;
+  const user = await requireUser("/account/password");
+  return <PasswordForm email={user.email} name={user.full_name} />;
 }
 
 export default function PasswordPage() {
