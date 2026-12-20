@@ -8,6 +8,7 @@ import { serverClient } from "../supabase/server";
 import { rateLimit } from "../rate-limit";
 import type { FormState } from "../form-state";
 import {
+  contactRow,
   contactSchema,
   fieldErrors,
   formDataToObject,
@@ -110,7 +111,7 @@ export async function submitKegRequest(_prev: FormState, formData: FormData): Pr
 }
 
 export async function submitContact(_prev: FormState, formData: FormData): Promise<FormState> {
-  const values = formDataToObject(formData, ["email", "message", "website"]);
+  const values = formDataToObject(formData, ["email", "phone", "message", "website"]);
   const parsed = contactSchema.safeParse(values);
   if (!parsed.success) {
     return { status: "error", message: "Провери полетата в червено.", errors: fieldErrors(parsed.error), values };
@@ -119,7 +120,7 @@ export async function submitContact(_prev: FormState, formData: FormData): Promi
 
   const db = await serverClient();
   if (db) {
-    const { error } = await db.from("contact_messages").insert({ email: parsed.data.email, message: parsed.data.message });
+    const { error } = await db.from("contact_messages").insert(contactRow(parsed.data));
     if (error) {
       console.error("[contact]", error);
       return { status: "error", message: SAVE_FAILED, values };
@@ -128,6 +129,7 @@ export async function submitContact(_prev: FormState, formData: FormData): Promi
     demoStore().messages.unshift({
       id: demoId("m"),
       email: parsed.data.email,
+      phone: parsed.data.phone ?? null,
       message: parsed.data.message,
       handled: false,
       created_at: new Date().toISOString(),

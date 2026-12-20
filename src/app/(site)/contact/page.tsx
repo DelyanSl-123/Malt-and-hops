@@ -1,9 +1,17 @@
 import type { Metadata } from "next";
+import type { SVGProps } from "react";
 import { Clock, MapPin, Phone } from "lucide-react";
 import { getSettings } from "@/lib/data";
 import { ContactForm } from "@/components/forms/contact-form";
 import { MapEmbed } from "@/components/site/map-embed";
-import { InstagramIcon } from "@/components/site/icons";
+import { SocialIcon } from "@/components/site/social-icon";
+import { socialLinks, telHref } from "@/lib/business";
+
+const SOCIAL_SUB = {
+  instagram: "Всяка вечер в stories",
+  facebook: "Новини и събития",
+  google: "Отзиви и упътване",
+} as const;
 
 export const metadata: Metadata = {
   title: "Контакти",
@@ -17,8 +25,13 @@ export default async function ContactPage() {
   const items = [
     { icon: MapPin, title: `${s.address}, ${s.city}`, sub: s.address_note, href: directions },
     { icon: Clock, title: s.hours, sub: s.hours_note },
-    { icon: Phone, title: s.phone, sub: "Групи 10+ – обади се", href: `tel:${s.phone.replace(/\s/g, "")}` },
-    { icon: InstagramIcon, title: `@${s.instagram}`, sub: "Всяка вечер в stories", href: `https://www.instagram.com/${s.instagram}/` },
+    { icon: Phone, title: s.phone, sub: "Групи 10+ – обади се", href: telHref(s.phone) },
+    ...socialLinks(s).map((l) => ({
+      icon: (p: SVGProps<SVGSVGElement>) => <SocialIcon kind={l.key} {...p} />,
+      title: l.label,
+      sub: SOCIAL_SUB[l.key],
+      href: l.href,
+    })),
   ];
   return (
     <div className="container-site grid gap-10 pb-24 pt-12 md:pt-16 lg:grid-cols-2 lg:gap-12">

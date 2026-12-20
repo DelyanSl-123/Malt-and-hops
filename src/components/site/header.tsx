@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
-import { Menu, X } from "lucide-react";
+import { Menu, Phone, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { NAV } from "./nav";
 import { Logo } from "./logo";
@@ -13,8 +13,9 @@ import { AccountLink } from "./account-link";
 import { buttonClass } from "../ui/button";
 import { cn } from "../ui/cn";
 import { isStaticDemo } from "@/lib/base-path";
+import { telHref } from "@/lib/business";
 
-export function Header({ instagram }: { instagram: string }) {
+export function Header({ instagram, phone }: { instagram: string; phone: string }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [openedAt, setOpenedAt] = useState(pathname);
@@ -67,6 +68,17 @@ export function Header({ instagram }: { instagram: string }) {
           </ul>
         </nav>
         <div className="flex items-center gap-1 sm:gap-2">
+          {phone && (
+            <a
+              href={telHref(phone)}
+              className="grid size-11 place-items-center rounded-full transition hover:bg-white/10"
+              aria-label={`Обади се: ${phone}`}
+              title={phone}
+              data-testid="header-call"
+            >
+              <Phone className="size-5" aria-hidden />
+            </a>
+          )}
           <ThemeToggle />
           <AccountLink />
           <a
@@ -134,6 +146,11 @@ export function Header({ instagram }: { instagram: string }) {
               <Link href="/reservations" className={buttonClass("primary", "lg")}>
                 Резервирай маса
               </Link>
+              {phone && (
+                <a href={telHref(phone)} className={buttonClass("outline", "lg")}>
+                  <Phone className="size-5" aria-hidden /> {phone}
+                </a>
+              )}
               {!isStaticDemo && (
                 <Link href="/account" className={buttonClass("outline", "lg")}>
                   Моят профил

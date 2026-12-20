@@ -108,6 +108,7 @@ export type GalleryItem = {
 export type ContactMessage = {
   id: string;
   email: string;
+  phone: string | null;
   message: string;
   handled: boolean;
   created_at: string;
@@ -123,7 +124,13 @@ export type Settings = {
   email: string;
   hours: string;
   hours_note: string;
+  /** Machine-readable hours for Google, e.g. `Tu-Su 16:00-01:00` (see lib/business.ts). */
+  opening_hours: string;
   instagram: string;
+  /** Permanent page link, e.g. https://www.facebook.com/maltsihmel. Empty = hidden. */
+  facebook_url: string;
+  /** Google Maps share link of the business profile (https://maps.app.goo.gl/…). Empty = hidden. */
+  google_maps_url: string;
   map_query: string;
   hero_video_url: string | null;
   about: string;

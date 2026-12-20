@@ -11,6 +11,7 @@ import { fieldErrors } from "../validation";
 import { RESOURCES, isResourceKey, type ResourceKey } from "../admin/resources";
 import { buildSchema } from "../admin/schema";
 import * as repo from "../admin/repo";
+import { isValidOpeningHours } from "../business";
 
 function invalidate(tags: string[]) {
   for (const t of tags) updateTag(t);
@@ -117,10 +118,28 @@ const settingsSchema = z.object({
   email: z.string().trim().pipe(z.email("Невалиден имейл.")),
   hours: z.string().trim().min(3).max(60),
   hours_note: z.string().trim().max(80),
+  opening_hours: z
+    .string()
+    .trim()
+    .max(200)
+    .refine(isValidOpeningHours, "Формат: Tu-Su 16:00-01:00 (дни Mo Tu We Th Fr Sa Su; няколко правила с „;“)."),
   instagram: z
     .string()
     .trim()
     .regex(/^[A-Za-z0-9._]{1,30}$/, "Само потребителското име, без @."),
+  facebook_url: z
+    .string()
+    .trim()
+    .max(200)
+    .refine((v) => v === "" || /^https:\/\/(www\.|m\.)?facebook\.com\/[^?#\s]+$/.test(v), "Постоянен линк, напр. https://www.facebook.com/maltsihmel"),
+  google_maps_url: z
+    .string()
+    .trim()
+    .max(200)
+    .refine(
+      (v) => v === "" || /^https:\/\/(maps\.app\.goo\.gl\/[A-Za-z0-9]+|(www\.)?google\.[a-z.]+\/maps\/place\/[^\s]+|g\.page\/[^\s]+)$/.test(v),
+      "Линк „Сподели“ от Google Maps, напр. https://maps.app.goo.gl/…",
+    ),
   map_query: z.string().trim().min(3).max(160),
   hero_video_url: z
     .string()

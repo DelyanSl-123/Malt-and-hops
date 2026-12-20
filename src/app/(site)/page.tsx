@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -12,6 +13,8 @@ import { EventCard } from "@/components/site/event-card";
 import { StyleMarquee } from "@/components/site/marquee";
 import { LogoVideo } from "@/components/site/logo";
 import { InstagramFeed } from "@/components/site/instagram-feed";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 import { withBasePath } from "@/lib/base-path";
 
 export default async function HomePage() {
@@ -43,7 +46,7 @@ export default async function HomePage() {
           />
         ) : (
           <div className="absolute inset-0 -z-10 animate-kenburns">
-            <Image src="/images/friends.webp" alt="" fill priority sizes="100vw" className="object-cover" />
+            <Image src="/images/friends.webp" alt="" fill priority fetchPriority="high" sizes="100vw" className="object-cover" />
           </div>
         )}
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-black/80 via-black/45 to-black/10" />

@@ -77,3 +77,38 @@ test("SEO files are served", async ({ request }) => {
   const sitemap = await request.get("/sitemap.xml");
   expect(await sitemap.text()).toContain("/beers/hmelna-burya");
 });
+
+test("header has a call button on mobile and desktop", async ({ page }) => {
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/");
+    const call = page.getByRole("banner").getByTestId("header-call");
+    await expect(call).toBeVisible();
+    await expect(call).toHaveAttribute("href", /^tel:\+359\d+$/);
+    await expect(call).toHaveAccessibleName(/Обади се/);
+  }
+});
+
+test("contact form takes an optional phone and the page shows hours", async ({ page }) => {
+  await page.goto("/contact");
+  await expect(page.getByRole("main").getByText("Вт–Нд 16:00–01:00")).toBeVisible();
+  const phone = page.getByLabel("Телефон (по желание)");
+  await expect(phone).toHaveAttribute("type", "tel");
+  await expect(phone).toHaveAttribute("autocomplete", "tel");
+  await page.getByLabel("Имейл").fill("ivan@primer.bg");
+  await phone.fill("abc");
+  await page.getByLabel("Съобщение").fill("Здравейте, имате ли място за 12 души?");
+  await page.getByRole("button", { name: "Изпрати" }).click();
+  await expect(page.locator("#phone-error")).toBeVisible();
+  await phone.fill("+359 88 123 4567");
+  await page.getByRole("button", { name: "Изпрати" }).click();
+  await expect(page.getByRole("status")).toContainText("Благодарим");
+});
+
+test("structured data lists hours and profiles", async ({ page }) => {
+  await page.goto("/");
+  const blocks = await page.locator('script[type="application/ld+json"]').allTextContents();
+  const bar = blocks.map((b) => JSON.parse(b)).find((d) => d["@type"] === "BarOrPub");
+  expect(bar.openingHoursSpecification[0].dayOfWeek).toContain("Saturday");
+  expect(bar.sameAs).toContain("https://www.instagram.com/maltsihmel/");
+});
