@@ -116,47 +116,6 @@ export default async function HomePage() {
         </ul>
       </section>
 
-      {/* Mascot */}
-      <section className="bg-section-alt">
-        <div className="container-site flex flex-col items-start gap-8 py-12 md:flex-row md:items-center md:gap-12 md:py-14">
-          <div className="aspect-square w-40 shrink-0 overflow-hidden rounded-2xl bg-black md:w-[280px]">
-            <LogoVideo />
-          </div>
-          <div>
-            <h2 className="font-display text-3xl font-black uppercase md:text-4xl">Здрасти, аз съм Хмелко!</h2>
-            <p className="mt-3 max-w-xl text-lg text-muted">Брадата ми е от хмел. Буквално. Ела да се запознаем на живо.</p>
-            <LinkButton href="/about" className="mt-6" arrow>
-              Виж бара
-            </LinkButton>
-          </div>
-        </div>
-      </section>
-
-      {/* Events */}
-      {events.length > 0 && (
-        <section className="container-site py-16 md:py-24" aria-labelledby="events-title">
-          <SectionHeading
-            id="events-title"
-            eyebrow="Предстои"
-            title="Събития"
-            action={
-              <LinkButton href="/events" variant="outline" arrow>
-                Целият календар
-              </LinkButton>
-            }
-          />
-          <ul className="mt-10 grid gap-8 md:grid-cols-3 md:gap-5">
-            {events.slice(0, 3).map((ev, i) => (
-              <li key={ev.id}>
-                <Reveal delay={i * 0.08}>
-                  <EventCard event={ev} />
-                </Reveal>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
       {/* Kegs for parties */}
       <section className="container-site pb-16 md:pb-24" aria-labelledby="kegs-title">
         <Reveal>
@@ -193,6 +152,31 @@ export default async function HomePage() {
           </div>
         </Reveal>
       </section>
+
+      {/* Events */}
+      {events.length > 0 && (
+        <section className="container-site pb-16 md:pb-24" aria-labelledby="events-title">
+          <SectionHeading
+            id="events-title"
+            eyebrow="Предстои"
+            title="Събития"
+            action={
+              <LinkButton href="/events" variant="outline" arrow>
+                Целият календар
+              </LinkButton>
+            }
+          />
+          <ul className="mt-10 grid gap-8 md:grid-cols-3 md:gap-5">
+            {events.slice(0, 3).map((ev, i) => (
+              <li key={ev.id}>
+                <Reveal delay={i * 0.08}>
+                  <EventCard event={ev} />
+                </Reveal>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {/* Gallery preview */}
       {gallery.length > 0 && (
