@@ -12,6 +12,7 @@ import { withBasePath } from "@/lib/base-path";
 import type { FormState } from "@/lib/form-state";
 import { fieldErrors, formDataToObject } from "@/lib/validation";
 import { browserClient, currentBrowserUser, safeNext } from "@/lib/static/browser-client";
+import { logEvent, passwordMatches, sessionStatus } from "@/lib/security/supabase-mfa";
 
 const NOT_CONFIGURED: FormState = { status: "error", message: "Профилите не са включени в тази версия на сайта." };
 
@@ -46,8 +47,17 @@ export async function signIn(_prev: FormState, fd: FormData): Promise<FormState>
           : "Грешен имейл или парола.";
     return { status: "error", message, values: keep };
   }
+  // A new sign-in starts the 30-minute / 8-hour clock for this session.
+  await sessionStatus(db, true);
+  const next = safeNext(parsed.data.next, "/account/");
+  if (data.user.factors?.some((f) => f.factor_type === "totp" && f.status === "verified")) {
+    await logEvent(db, "auth.2fa.pending");
+    go(`/login/2fa/?next=${encodeURIComponent(next)}`);
+    return navigating();
+  }
+  await logEvent(db, "auth.login.password_ok");
   // The admin panel needs the server build, so in the demo everyone lands on their profile.
-  go(safeNext(parsed.data.next, "/account/"));
+  go(next);
   return navigating();
 }
 
@@ -78,7 +88,11 @@ export async function signUp(_prev: FormState, fd: FormData): Promise<FormState>
 
 export async function signOut(): Promise<void> {
   const db = browserClient();
-  if (db) await db.auth.signOut({ scope: "local" });
+  if (db) {
+    await logEvent(db, "auth.logout");
+    await db.rpc("session_end");
+    await db.auth.signOut({ scope: "local" });
+  }
   go("/");
 }
 
@@ -114,10 +128,30 @@ export async function changePassword(_prev: FormState, fd: FormData): Promise<Fo
   }
   const check = await checkNewPassword(fd, { email: user.email, name: user.full_name });
   if (!check.ok) return check.state;
+  const fromResetLink = !(await needsCurrentPassword());
+  if (!fromResetLink) {
+    const current = String(fd.get("current_password") ?? "");
+    if (!current || !(await passwordMatches(user.email, current))) {
+      await logEvent(db, "auth.password.changed", "failure", { reason: "wrong current password" });
+      return { status: "error", errors: { current_password: current ? "Текущата парола не е вярна." : "Въведи текущата си парола." } };
+    }
+  }
   const { error } = await db.auth.updateUser({ password: check.password });
   if (error) {
     const same = error.code === "same_password";
     return { status: "error", message: same ? "Новата парола трябва да е различна от старата." : "Паролата не беше сменена. Опитай с друга." };
   }
-  return { status: "success", message: "Паролата е сменена." };
+  // A new password ends every other session of this account.
+  await db.auth.signOut({ scope: "others" });
+  await logEvent(db, "auth.password.changed", "success", { reason: fromResetLink ? "reset link" : undefined });
+  return { status: "success", message: "Паролата е сменена. Излязохме от профила ти на другите устройства." };
+}
+
+/** After a reset link (or a recovery code) the user cannot know the old password. */
+export async function needsCurrentPassword(): Promise<boolean> {
+  const db = browserClient();
+  if (!db) return true;
+  const { data } = await db.auth.mfa.getAuthenticatorAssuranceLevel();
+  const methods = (data?.currentAuthenticationMethods ?? []).map((m) => (typeof m === "string" ? m : m.method));
+  return !methods.some((m) => m === "recovery" || m === "otp");
 }

@@ -5,6 +5,14 @@ import { MEDIA_BUCKET } from "../supabase/config";
 import type { ContactMessage, KegRequest, Reservation, Settings } from "../types";
 import type { Role } from "../roles";
 import { RESOURCES, type ResourceKey } from "./resources";
+import { demoAuditChange } from "../demo-security";
+import { getCurrentUser } from "../auth";
+
+/** Demo mode only: record a data change in the in-memory audit log (Supabase does it with triggers). */
+async function audit(table: string, id: string, before: Record<string, unknown> | null, after: Record<string, unknown> | null) {
+  const actor = await getCurrentUser();
+  demoAuditChange(actor?.id ?? null, table, id, before ? { ...before } : null, after ? { ...after } : null);
+}
 
 type Row = Record<string, unknown> & { id: string };
 
@@ -66,11 +74,15 @@ export async function saveResource(key: ResourceKey, id: string | null, values: 
     if (id) {
       const row = rows.find((r) => r.id === id);
       if (!row) throw new Error("Записът не е намерен.");
+      const before = { ...row };
       Object.assign(row, values);
+      await audit(RESOURCES[key].table, id, before, row);
       return id;
     }
     const newId = demoId(key);
-    rows.push({ ...values, id: newId, created_at: new Date().toISOString() } as Row);
+    const created = { ...values, id: newId, created_at: new Date().toISOString() } as Row;
+    rows.push(created);
+    await audit(RESOURCES[key].table, newId, null, created);
     return newId;
   }
   const table = RESOURCES[key].table;
@@ -92,7 +104,10 @@ export async function deleteResource(key: ResourceKey, id: string): Promise<void
     }
     const rows = demoRows(key);
     const i = rows.findIndex((r) => r.id === id);
-    if (i >= 0) rows.splice(i, 1);
+    if (i >= 0) {
+      const [gone] = rows.splice(i, 1);
+      await audit(RESOURCES[key].table, id, gone, null);
+    }
     return;
   }
   const { error } = await db.from(RESOURCES[key].table).delete().eq("id", id);
@@ -135,7 +150,11 @@ export async function setReservationStatus(id: string, status: Reservation["stat
   const db = await serverClient();
   if (!db) {
     const r = demoStore().reservations.find((x) => x.id === id);
-    if (r) r.status = status;
+    if (r) {
+      const before = { ...r };
+      r.status = status;
+      await audit("reservations", id, before, r);
+    }
     return;
   }
   const { error } = await db.from("reservations").update({ status }).eq("id", id);
@@ -146,7 +165,9 @@ export async function deleteReservation(id: string) {
   const db = await serverClient();
   if (!db) {
     const s = demoStore();
+    const gone = s.reservations.find((r) => r.id === id);
     s.reservations = s.reservations.filter((r) => r.id !== id);
+    if (gone) await audit("reservations", id, gone, null);
     return;
   }
   const { error } = await db.from("reservations").delete().eq("id", id);
@@ -165,7 +186,11 @@ export async function setKegRequestStatus(id: string, status: KegRequest["status
   const db = await serverClient();
   if (!db) {
     const r = demoStore().kegRequests.find((x) => x.id === id);
-    if (r) r.status = status;
+    if (r) {
+      const before = { ...r };
+      r.status = status;
+      await audit("keg_requests", id, before, r);
+    }
     return;
   }
   const { error } = await db.from("keg_requests").update({ status }).eq("id", id);
@@ -184,7 +209,11 @@ export async function setMessageHandled(id: string, handled: boolean) {
   const db = await serverClient();
   if (!db) {
     const m = demoStore().messages.find((x) => x.id === id);
-    if (m) m.handled = handled;
+    if (m) {
+      const before = { ...m };
+      m.handled = handled;
+      await audit("contact_messages", id, before, m);
+    }
     return;
   }
   const { error } = await db.from("contact_messages").update({ handled }).eq("id", id);
@@ -197,7 +226,7 @@ export type AdminUser = { id: string; email: string; full_name: string; phone: s
 
 export async function listUsers(): Promise<AdminUser[]> {
   const db = await serverClient();
-  if (!db) return demoStore().users.map(({ password: _p, ...u }) => u);
+  if (!db) return demoStore().users.map(({ id, email, full_name, phone, role, created_at }) => ({ id, email, full_name, phone, role, created_at }));
   const { data, error } = await db.rpc("admin_list_users");
   if (error) fail("users", error);
   return (data as AdminUser[]) ?? [];
@@ -208,7 +237,11 @@ export async function setUserRole(actorId: string, id: string, role: Role) {
   const db = await serverClient();
   if (!db) {
     const u = demoStore().users.find((x) => x.id === id);
-    if (u) u.role = role;
+    if (u) {
+      const before = { role: u.role };
+      u.role = role;
+      await audit("profiles", id, before, { role });
+    }
     return;
   }
   const { error } = await db.rpc("set_user_role", { target: id, new_role: role });
@@ -220,7 +253,9 @@ export async function setUserRole(actorId: string, id: string, role: Role) {
 export async function saveSettings(values: Partial<Settings>) {
   const db = await serverClient();
   if (!db) {
+    const before = { ...demoStore().settings };
     Object.assign(demoStore().settings, values);
+    await audit("settings", "1", before, demoStore().settings);
     return;
   }
   const { error } = await db.from("settings").update({ ...values, updated_at: new Date().toISOString() }).eq("id", 1);

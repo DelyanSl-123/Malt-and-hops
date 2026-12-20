@@ -20,6 +20,7 @@ export const AREAS = {
   kegPackages: ["admin"],
   settings: ["admin"],
   users: ["admin"],
+  audit: ["admin"],
 } as const satisfies Record<string, readonly Role[]>;
 
 export type Area = keyof typeof AREAS;

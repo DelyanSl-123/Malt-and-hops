@@ -31,6 +31,8 @@ export type BrowserUser = {
   full_name: string;
   phone: string;
   role: Role;
+  /** Password ok, but the authenticator code is still missing (aal1 with a factor). */
+  pending: boolean;
 };
 
 /** The signed-in user with their profile, or null. Reads the stored session (no network unless it must refresh). */
@@ -42,7 +44,10 @@ export async function currentBrowserUser(): Promise<BrowserUser | null> {
   } = await db.auth.getSession();
   const user = session?.user;
   if (!user) return null;
-  const { data: profile } = await db.from("profiles").select("full_name, phone, role").eq("id", user.id).maybeSingle();
+  const [{ data: profile }, { data: aal }] = await Promise.all([
+    db.from("profiles").select("full_name, phone, role").eq("id", user.id).maybeSingle(),
+    db.auth.mfa.getAuthenticatorAssuranceLevel(),
+  ]);
   const meta = user.user_metadata as { full_name?: string; phone?: string } | undefined;
   return {
     id: user.id,
@@ -50,6 +55,7 @@ export async function currentBrowserUser(): Promise<BrowserUser | null> {
     full_name: profile?.full_name ?? meta?.full_name ?? "",
     phone: profile?.phone ?? meta?.phone ?? "",
     role: (profile?.role as Role) ?? "client",
+    pending: aal?.currentLevel === "aal1" && aal?.nextLevel === "aal2",
   };
 }
 

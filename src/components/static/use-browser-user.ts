@@ -25,7 +25,8 @@ export function useRequiredBrowserUser(next: string): BrowserUser | null {
     currentBrowserUser()
       .then((u) => {
         if (!alive) return;
-        if (u) setUser(u);
+        if (u?.pending) window.location.replace(withBasePath(`/login/2fa/?next=${encodeURIComponent(next)}`));
+        else if (u) setUser(u);
         else toLogin();
       })
       .catch(() => alive && toLogin());

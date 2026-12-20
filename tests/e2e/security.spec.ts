@@ -1,0 +1,211 @@
+import { test, expect, login, enableTwoFactor, forgetTwoFactor, nextCode } from "./fixtures";
+import type { Page } from "@playwright/test";
+
+// Two-factor sign-in, session rules, audit log and AI-bot blocking (demo mode: in memory).
+
+const PASSWORD = "студена бира в петък";
+
+async function register(page: Page, name: string): Promise<string> {
+  const email = `${name.toLowerCase()}.${Date.now()}@example.com`;
+  await page.context().clearCookies();
+  await page.goto("/register");
+  await page.locator("#full_name").fill(`${name} Тестов`);
+  await page.locator("#phone").fill("0888 123 456");
+  await page.locator("#email").fill(email);
+  await page.locator("#password").fill(PASSWORD);
+  await page.locator("#password_confirm").fill(PASSWORD);
+  await page.locator("input[name=adult]").check();
+  await page.getByRole("button", { name: "Създай профил" }).click();
+  await page.waitForURL(/\/account/);
+  return email;
+}
+
+async function passwordStep(page: Page, email: string, password = PASSWORD) {
+  await page.context().clearCookies();
+  await page.goto("/login");
+  await page.locator("#email").fill(email);
+  await page.locator("#password").fill(password);
+  await page.getByRole("button", { name: "Вход", exact: true }).click();
+}
+
+test("a client turns on 2FA, then needs the code to sign in, and can turn it off", async ({ page }) => {
+  // Three codes in a row: an authenticator shows a new one every 30 seconds.
+  test.setTimeout(90_000);
+  const email = await register(page, "Petya");
+  const codes = await enableTwoFactor(page, email);
+  expect(codes).toHaveLength(10);
+  expect(codes[0]).toMatch(/^[A-Z0-9]{5}-[A-Z0-9]{5}$/);
+  await expect(page.getByText("Резервни кодове: остават 10 от 10.")).toBeVisible();
+
+  await passwordStep(page, email);
+  await expect(page).toHaveURL(/\/login\/2fa/);
+  // The half-signed-in session opens nothing else.
+  await page.goto("/account");
+  await expect(page).toHaveURL(/\/login\/2fa/);
+
+  await page.locator("#code").fill("123456");
+  await page.getByRole("button", { name: "Потвърди" }).click();
+  await expect(page.locator("#code-error")).toContainText("Кодът не е верен");
+  await page.locator("#code").fill(await nextCode(page, email));
+  await page.getByRole("button", { name: "Потвърди" }).click();
+  await page.waitForURL(/\/account$/);
+
+  // Turning it off needs the password and a current code.
+  await page.goto("/account/security");
+  await page.getByRole("button", { name: "Изключи" }).click();
+  await page.locator("#confirm-password").fill("грешна парола тук");
+  await page.locator("#confirm-code").fill("123456");
+  await page.getByRole("button", { name: "Изключи" }).last().click();
+  await expect(page.locator("#password-error")).toHaveText("Паролата не е вярна.");
+  await page.locator("#confirm-password").fill(PASSWORD);
+  await page.locator("#confirm-code").fill(await nextCode(page, email));
+  await page.getByRole("button", { name: "Изключи" }).last().click();
+  await expect(page.getByRole("button", { name: "Включи двуфакторен вход" })).toBeVisible();
+  forgetTwoFactor(email);
+});
+
+test("a recovery code signs in once and switches 2FA off", async ({ page }) => {
+  const email = await register(page, "Georgi");
+  const codes = await enableTwoFactor(page, email);
+  await passwordStep(page, email);
+  await page.getByRole("button", { name: /резервен код/ }).click();
+  await page.locator("#code").fill(codes[3].toLowerCase());
+  await page.getByRole("button", { name: "Потвърди" }).click();
+  await page.waitForURL(/\/account\/security\?recovered=1/);
+  await expect(page.getByText(/Влезе с код за възстановяване/)).toBeVisible();
+  forgetTwoFactor(email);
+});
+
+test("5 wrong codes end the sign-in: start again from the password", async ({ page }) => {
+  const email = await register(page, "Nikola");
+  await enableTwoFactor(page, email);
+  await passwordStep(page, email);
+  await expect(page).toHaveURL(/\/login\/2fa/);
+  for (let i = 0; i < 5; i++) {
+    await page.locator("#code").fill(String(100000 + i));
+    await page.getByRole("button", { name: "Потвърди" }).click();
+    await expect(page.locator("#code-error")).toBeVisible();
+  }
+  await expect(page.locator("#code-error")).toContainText("5 грешни кода");
+  await page.waitForURL(/\/login(\?|$)/);
+  forgetTwoFactor(email);
+});
+
+test("a new staff member must set up 2FA before the admin panel opens", async ({ page }) => {
+  const email = await register(page, "Stoyan");
+  await login(page, "admin@demo.bg");
+  await page.goto("/admin/users");
+  await page.getByRole("combobox", { name: /Stoyan/ }).selectOption("staff");
+  await expect(page.getByRole("combobox", { name: /Stoyan/ })).toHaveValue("staff");
+
+  await passwordStep(page, email);
+  await page.waitForURL(/\/account\/security\?required=1/);
+  await expect(page.getByText(/Служителите и админите влизат с код/)).toBeVisible();
+  await page.goto("/admin/reservations");
+  await expect(page).toHaveURL(/\/account\/security\?required=1/);
+  // Staff cannot switch it off.
+  await enableTwoFactor(page, email);
+  await expect(page.getByRole("button", { name: "Изключи" })).toHaveCount(0);
+  await page.goto("/admin/reservations");
+  await expect(page).toHaveURL(/\/admin\/reservations/);
+});
+
+test("changing the password needs the current one", async ({ page }) => {
+  const email = await register(page, "Vesela");
+  await page.goto("/account/password");
+  await page.locator("#current-password").fill("не е тази парола");
+  await page.locator("#new-password").fill("топла бира никога");
+  await page.locator("#new-password-confirm").fill("топла бира никога");
+  await page.getByRole("button", { name: "Смени паролата" }).click();
+  await expect(page.getByText("Текущата парола не е вярна.")).toBeVisible();
+  await page.locator("#current-password").fill(PASSWORD);
+  await page.locator("#new-password").fill("топла бира никога");
+  await page.locator("#new-password-confirm").fill("топла бира никога");
+  await page.getByRole("button", { name: "Смени паролата" }).click();
+  await expect(page.getByText(/Паролата е сменена/)).toBeVisible();
+  await passwordStep(page, email, "топла бира никога");
+  await page.waitForURL(/\/account/);
+});
+
+test("the admin audit log shows sign-in steps and field-level changes, and the chain verifies", async ({ page }) => {
+  await login(page, "admin@demo.bg");
+  await page.goto("/admin/beers/beer-2");
+  const price = page.locator("#price_eur");
+  const old = await price.inputValue();
+  await price.fill("6.10");
+  await page.getByRole("button", { name: "Запази промените" }).click();
+  await expect(page).toHaveURL(/saved=1/);
+
+  await page.goto("/admin/audit?target=beers");
+  const row = page.locator("details").filter({ hasText: "Бира: променен" }).first();
+  await row.locator("summary").click();
+  await expect(row).toContainText("price_eur");
+  await expect(row).toContainText("6.1");
+
+  await page.goto("/admin/audit?action=auth.2fa");
+  await expect(page.locator("details").first()).toBeVisible();
+
+  await page.getByRole("button", { name: "Провери журнала" }).click();
+  await expect(page.getByText(/Журналът е цял/)).toBeVisible();
+
+  const csv = await page.request.get("/admin/audit/export?target=beers");
+  expect(csv.status()).toBe(200);
+  expect(csv.headers()["content-type"]).toContain("text/csv");
+  expect(await csv.text()).toContain("data.beers.updated");
+
+  await page.goto("/admin/beers/beer-2");
+  await page.locator("#price_eur").fill(old);
+  await page.getByRole("button", { name: "Запази промените" }).click();
+  await expect(page).toHaveURL(/saved=1/);
+});
+
+test("staff cannot open the audit log or download it", async ({ page }) => {
+  await login(page, "staff@demo.bg");
+  await page.goto("/admin/audit");
+  await expect(page).toHaveURL(/\/admin\/no-access/);
+  const csv = await page.request.get("/admin/audit/export");
+  expect(csv.status()).toBe(403);
+});
+
+test("the session warning appears 2 minutes before the idle sign-out", async ({ page }) => {
+  await page.clock.install();
+  await register(page, "Iva");
+  await page.goto("/account");
+  await expect(page.getByRole("heading", { name: /Здрасти, Iva/ })).toBeVisible();
+  // 28 minutes without a click or a key.
+  await page.clock.fastForward("28:05");
+  const dialog = page.getByRole("alertdialog");
+  await expect(dialog).toContainText("Ще излезете след 2 минути. Оставате ли?");
+  await dialog.getByRole("button", { name: "Оставам" }).click();
+  await expect(dialog).toHaveCount(0);
+});
+
+test("AI crawlers get 403, browsers, Googlebot and link previews do not, robots.txt stays open", async ({ request }) => {
+  const ua = {
+    chrome: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36",
+    safari: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
+    googlebot: "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+    facebook: "facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)",
+    gptbot: "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; GPTBot/1.2; +https://openai.com/gptbot)",
+    chatgpt: "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; ChatGPT-User/1.0; +https://openai.com/bot",
+    claude: "Mozilla/5.0 (compatible; ClaudeBot/1.0; +claudebot@anthropic.com)",
+    perplexity: "Mozilla/5.0 (compatible; PerplexityBot/1.0; +https://perplexity.ai/perplexitybot)",
+  };
+  for (const name of ["chrome", "safari", "googlebot", "facebook"] as const) {
+    const r = await request.get("/", { headers: { "user-agent": ua[name] } });
+    expect(r.status(), name).toBe(200);
+  }
+  for (const name of ["gptbot", "chatgpt", "claude", "perplexity"] as const) {
+    const r = await request.get("/beers", { headers: { "user-agent": ua[name] } });
+    expect(r.status(), name).toBe(403);
+    expect(r.headers()["cache-control"]).toBe("no-store");
+    expect(r.headers()["vary"]).toContain("User-Agent");
+    const robots = await request.get("/robots.txt", { headers: { "user-agent": ua[name] } });
+    expect(robots.status(), `${name} robots.txt`).toBe(200);
+  }
+  const robots = await (await request.get("/robots.txt")).text();
+  expect(robots).toContain("User-Agent: GPTBot");
+  expect(robots).toMatch(/User-Agent: \*\nAllow: \//);
+  const home = await request.get("/", { headers: { "user-agent": ua.chrome } });
+  expect(home.headers()["x-robots-tag"]).toBe("noai, noimageai");
+});

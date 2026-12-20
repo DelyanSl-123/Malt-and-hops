@@ -59,7 +59,7 @@ describe("roles", () => {
   });
   it("keeps staff out of users, settings, breweries and keg packages", () => {
     const denied = areas.filter((a) => !can("staff", a)).sort();
-    expect(denied).toEqual(["breweries", "kegPackages", "settings", "users"]);
+    expect(denied).toEqual(["audit", "breweries", "kegPackages", "settings", "users"]);
   });
   it("gives clients and guests no admin area", () => {
     for (const role of ["client", null, undefined] as (Role | null | undefined)[]) {

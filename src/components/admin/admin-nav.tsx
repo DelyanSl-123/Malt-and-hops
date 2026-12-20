@@ -11,6 +11,7 @@ import {
   Mail,
   MessageSquareQuote,
   Package,
+  ScrollText,
   Settings,
   Users,
   UtensilsCrossed,
@@ -32,6 +33,7 @@ const ITEMS: { href: string; label: string; area: Area; icon: typeof Beer }[] = 
   { href: "/admin/keg-packages", label: "Пакети кегове", area: "kegPackages", icon: Package },
   { href: "/admin/users", label: "Потребители", area: "users", icon: Users },
   { href: "/admin/settings", label: "Настройки", area: "settings", icon: Settings },
+  { href: "/admin/audit", label: "Журнал", area: "audit", icon: ScrollText },
 ];
 
 export function AdminNav({ role, badges }: { role: Role; badges: Partial<Record<string, number>> }) {

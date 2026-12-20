@@ -40,6 +40,7 @@ for (const path of serverOnly) {
 const replacements = [
   ["src/lib/static/public-actions.ts", "src/lib/actions/public.ts"],
   ["src/lib/static/auth-actions.ts", "src/lib/actions/auth.ts"],
+  ["src/lib/static/security-actions.ts", "src/lib/actions/security.ts"],
   ["src/lib/static/pages/login.tsx", "src/app/(site)/login/page.tsx"],
   ["src/lib/static/pages/account.tsx", "src/app/(site)/account/page.tsx"],
   ["src/lib/static/pages/account-password.tsx", "src/app/(site)/account/password/page.tsx"],
