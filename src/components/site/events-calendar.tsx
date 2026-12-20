@@ -84,7 +84,7 @@ export function EventsCalendar({ events }: { events: BarEvent[] }) {
         </div>
       )}
 
-      <div className="relative -mx-5 overflow-x-auto px-5 pb-2 md:mx-0 md:px-0">
+      <div className="relative -mx-5 overflow-x-auto overflow-y-hidden px-5 pb-2 md:mx-0 md:px-0">
         <ol className="grid min-w-[880px] gap-2 md:min-w-0" style={{ gridTemplateColumns: `repeat(${STRIP_DAYS}, minmax(0, 1fr))` }}>
           {days.map((d) => {
             const date = new Date(`${d}T12:00:00Z`);
