@@ -11,7 +11,7 @@ const FIELDS: { name: keyof Settings; label: string; help?: string; textarea?: b
   { name: "name", label: "Име на бара" },
   { name: "tagline", label: "Слоган (футър)" },
   { name: "address", label: "Адрес" },
-  { name: "address_note", label: "Как се стига", help: "Напр. „Двора на ДАП, Хале 14“" },
+  { name: "address_note", label: "Пояснение към адреса", help: "Ориентир, напр. „Двора на ДАП“. Показва се под адреса." },
   { name: "city", label: "Град" },
   { name: "map_query", label: "Търсене в Google Maps", help: "Адрес или име на мястото, както го намира Google Maps." },
   { name: "phone", label: "Телефон" },
