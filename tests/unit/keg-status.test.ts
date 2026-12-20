@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { KEG_STATUS_HINTS, kegCancellable } from "@/lib/keg-status";
+import { KEG_STATUS_HINTS, isKegClosed, kegCancellable } from "@/lib/keg-status";
 
 describe("kegCancellable", () => {
   const today = "2026-12-20";
@@ -17,5 +17,15 @@ describe("kegCancellable", () => {
     for (const status of ["new", "confirmed", "delivered", "returned", "cancelled"] as const) {
       expect(KEG_STATUS_HINTS[status]).toBeTruthy();
     }
+  });
+});
+
+describe("isKegClosed", () => {
+  it("treats delivered, returned and cancelled as final", () => {
+    expect(isKegClosed("delivered")).toBe(true);
+    expect(isKegClosed("returned")).toBe(true);
+    expect(isKegClosed("cancelled")).toBe(true);
+    expect(isKegClosed("new")).toBe(false);
+    expect(isKegClosed("confirmed")).toBe(false);
   });
 });

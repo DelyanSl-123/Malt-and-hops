@@ -6,7 +6,10 @@ import { cancelMyKegRequest, cancelMyReservation } from "@/lib/actions/public";
 /** onDone runs after a successful cancel (the static demo reloads the list; the server build revalidates). */
 const KINDS = {
   reservation: { confirm: "Да откажем ли тази резервация?", run: cancelMyReservation },
-  keg: { confirm: "Да откажем ли тази заявка за кег?", run: cancelMyKegRequest },
+  keg: {
+    confirm: "Да откажем ли тази заявка за кег?\n\nОтказаната заявка се затваря и не може да се върне.",
+    run: cancelMyKegRequest,
+  },
 } as const;
 
 export function CancelReservationButton({

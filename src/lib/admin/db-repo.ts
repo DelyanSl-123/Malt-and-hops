@@ -96,7 +96,8 @@ export function dbRepo(db: SupabaseClient) {
     },
 
     async setKegRequestStatus(id: string, status: KegRequest["status"]) {
-      const { error } = await db.from("keg_requests").update({ status }).eq("id", id);
+      // Closed requests are final; the database trigger keg_requests_closed_guard enforces it too.
+      const { error } = await db.from("keg_requests").update({ status }).eq("id", id).in("status", ["new", "confirmed"]);
       if (error) fail("keg status", error);
     },
 

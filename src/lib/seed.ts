@@ -416,6 +416,7 @@ export function seedKegRequests(today: Date): KegRequest[] {
   const day = (n: number) => new Date(today.getTime() + n * 86400000).toISOString().slice(0, 10);
   return [
     { id: "k-1", name: "Георги Димитров", phone: "+359 89 111 2233", email: null, event_date: day(10), package_id: "keg-30", quantity: 1, beer_preference: "Златен час", delivery: true, address: "София, кв. Лозенец", note: "Фирмено парти", status: "new", created_at: today.toISOString() },
+    { id: "k-2", name: "Мартин Колев", phone: "+359 88 765 4321", email: null, event_date: day(14), package_id: "keg-30", quantity: 2, beer_preference: null, delivery: false, address: null, note: null, status: "confirmed", created_at: today.toISOString() },
   ];
 }
 
