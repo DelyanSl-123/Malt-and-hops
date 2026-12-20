@@ -54,7 +54,7 @@ export function ReservationsView({
       {rows.length === 0 ? (
         <p className="rounded-2xl bg-surface p-8 text-center text-muted">Няма резервации тук.</p>
       ) : (
-        <div className="overflow-x-auto rounded-2xl bg-surface">
+        <div className="relative overflow-x-auto rounded-2xl bg-surface">
           <table className="w-full min-w-[860px] text-left text-sm">
             <thead>
               <tr className="border-b border-line text-[11px] font-extrabold uppercase tracking-[0.1em] text-muted">

@@ -23,7 +23,7 @@ export default function CookiesPage() {
         трети страни (Google Maps) зареждаме едва след като го разрешиш. Можеш да промениш избора си по всяко време от
         „Настройки на бисквитките“ във футъра.
       </p>
-      <div className="mt-8 overflow-x-auto rounded-[var(--radius-card)] border border-line">
+      <div className="relative mt-8 overflow-x-auto rounded-[var(--radius-card)] border border-line">
         <table className="w-full min-w-[640px] text-left text-sm">
           <thead className="bg-surface">
             <tr>

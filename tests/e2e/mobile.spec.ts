@@ -1,4 +1,5 @@
-import { test, expect } from "./fixtures";
+import { test, expect, login } from "./fixtures";
+import type { Page } from "@playwright/test";
 
 test("mobile menu opens and navigates", async ({ page }) => {
   await page.goto("/");
@@ -21,21 +22,40 @@ const NARROW_PAGES = [
   "/contact", "/about", "/login", "/register", "/privacy", "/cookies",
 ];
 
+/** Page overflow with the html/body overflow-x: clip safety net switched off, so real overflow still fails. */
+async function sidewaysOverflow(page: Page, path: string) {
+  await page.goto(path);
+  await page.waitForLoadState("networkidle");
+  return page.evaluate(() => {
+    document.documentElement.style.overflowX = "visible";
+    document.body.style.overflowX = "visible";
+    return document.documentElement.scrollWidth - document.documentElement.clientWidth;
+  });
+}
+
 for (const width of [320, 360, 412]) {
   test(`page has no horizontal scroll at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     for (const path of NARROW_PAGES) {
-      await page.goto(path);
-      await page.waitForLoadState("networkidle");
-      // html has overflow-x: clip as a safety net; switch it off so real overflow still fails here.
-      const overflow = await page.evaluate(() => {
-        document.documentElement.style.overflowX = "visible";
-        return document.documentElement.scrollWidth - document.documentElement.clientWidth;
-      });
-      expect(overflow, path).toBeLessThanOrEqual(0);
+      expect(await sidewaysOverflow(page, path), path).toBeLessThanOrEqual(0);
     }
   });
 }
+
+const ADMIN_PAGES = [
+  "/admin", "/admin/reservations", "/admin/keg-requests", "/admin/messages", "/admin/beers", "/admin/beers/beer-1",
+  "/admin/events", "/admin/gallery", "/admin/reviews", "/admin/breweries", "/admin/keg-packages", "/admin/users",
+  "/admin/settings", "/admin/audit", "/account", "/account/security",
+];
+
+test("admin panel and account pages have no horizontal scroll at 360px", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 360, height: 800 });
+  await login(page, "admin@demo.bg");
+  for (const path of ADMIN_PAGES) {
+    expect(await sidewaysOverflow(page, path), path).toBeLessThanOrEqual(0);
+  }
+});
 
 test("profile icon goes straight to login, not through the menu", async ({ page }) => {
   await page.goto("/");

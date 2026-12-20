@@ -15,7 +15,7 @@ export function UsersView({ users, meId }: { users: AdminUser[]; meId: string })
         <p className="rounded-xl bg-surface p-4"><strong>Служител</strong> – резервации, кегове, съобщения, бири, събития и галерия. Не може да трие.</p>
         <p className="rounded-xl bg-surface p-4"><strong>Клиент</strong> – вижда само своите резервации и заявки в „Моят профил“.</p>
       </div>
-      <div className="overflow-x-auto rounded-2xl bg-surface">
+      <div className="relative overflow-x-auto rounded-2xl bg-surface">
         <table className="w-full min-w-[720px] text-left text-sm">
           <thead>
             <tr className="border-b border-line text-[11px] font-extrabold uppercase tracking-[0.1em] text-muted">
