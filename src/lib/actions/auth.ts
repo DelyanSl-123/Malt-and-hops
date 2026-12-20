@@ -2,7 +2,7 @@
 
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { z } from "zod";
+import { emailSchema, loginSchema, passwordSchema, profileSchema, registerSchema } from "../auth-schemas";
 import { DEMO_COOKIE, getCurrentUser, safeNext } from "../auth";
 import { demoId, demoStore } from "../demo-store";
 import type { FormState } from "../form-state";
@@ -11,27 +11,8 @@ import { serverClient } from "../supabase/server";
 import { siteUrl } from "../site";
 import { fieldErrors, formDataToObject } from "../validation";
 
-const email = z.string().trim().toLowerCase().max(120).pipe(z.email("Въведи валиден имейл."));
-const password = z.string().min(8, "Паролата трябва да е поне 8 знака.").max(72, "Паролата е твърде дълга.");
-const phone = z
-  .string()
-  .trim()
-  .regex(/^\+?[0-9\s\-()]{7,20}$/, "Въведи валиден телефон.");
-
-const loginSchema = z.object({ email, password: z.string().min(1, "Въведи парола."), next: z.string().optional() });
-
-const registerSchema = z.object({
-  full_name: z.string().trim().min(2, "Въведи име.").max(80),
-  phone,
-  email,
-  password,
-  adult: z.preprocess((v) => v === "on", z.literal(true, { error: "Регистрацията е само за пълнолетни." })),
-});
-
-const profileSchema = z.object({
-  full_name: z.string().trim().min(2, "Въведи име.").max(80),
-  phone,
-});
+const email = emailSchema;
+const password = passwordSchema;
 
 function demoSession(id: string) {
   return cookies().then((c) =>

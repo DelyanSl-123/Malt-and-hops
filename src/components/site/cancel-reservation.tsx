@@ -3,7 +3,8 @@
 import { useState, useTransition } from "react";
 import { cancelMyReservation } from "@/lib/actions/public";
 
-export function CancelReservationButton({ id }: { id: string }) {
+/** onDone runs after a successful cancel (the static demo reloads the list; the server build revalidates). */
+export function CancelReservationButton({ id, onDone }: { id: string; onDone?: () => void }) {
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   return (
@@ -16,6 +17,7 @@ export function CancelReservationButton({ id }: { id: string }) {
           start(async () => {
             const res = await cancelMyReservation(id);
             setError(res.ok ? null : (res.message ?? "Грешка"));
+            if (res.ok) onDone?.();
           });
         }}
         className="text-sm font-bold text-hot underline underline-offset-4 disabled:opacity-50"
