@@ -106,3 +106,16 @@ test("admin can sign out from the panel on a phone", async ({ page }) => {
   await page.goto("/admin");
   await expect(page).toHaveURL(/\/login/);
 });
+
+test("client sees what the keg request status means and can cancel it", async ({ page }) => {
+  await login(page, "client@demo.bg");
+  const kegs = page.locator("section", { has: page.getByRole("heading", { name: "Заявки за кегове" }) });
+  const card = kegs.getByRole("listitem").first();
+  await expect(card).toContainText("Нова");
+  await expect(card).toContainText("Ще ти се обадим");
+  page.once("dialog", (d) => d.accept());
+  await card.getByRole("button", { name: "Откажи" }).click();
+  await expect(card).toContainText("Отказана");
+  await expect(card).toContainText("Заявката е отказана.");
+  await expect(card.getByRole("button", { name: "Откажи" })).toHaveCount(0);
+});

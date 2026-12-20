@@ -1,10 +1,23 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { cancelMyReservation } from "@/lib/actions/public";
+import { cancelMyKegRequest, cancelMyReservation } from "@/lib/actions/public";
 
 /** onDone runs after a successful cancel (the static demo reloads the list; the server build revalidates). */
-export function CancelReservationButton({ id, onDone }: { id: string; onDone?: () => void }) {
+const KINDS = {
+  reservation: { confirm: "Да откажем ли тази резервация?", run: cancelMyReservation },
+  keg: { confirm: "Да откажем ли тази заявка за кег?", run: cancelMyKegRequest },
+} as const;
+
+export function CancelReservationButton({
+  id,
+  onDone,
+  kind = "reservation",
+}: {
+  id: string;
+  onDone?: () => void;
+  kind?: keyof typeof KINDS;
+}) {
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   return (
@@ -13,9 +26,9 @@ export function CancelReservationButton({ id, onDone }: { id: string; onDone?: (
         type="button"
         disabled={pending}
         onClick={() => {
-          if (!confirm("Да откажем ли тази резервация?")) return;
+          if (!confirm(KINDS[kind].confirm)) return;
           start(async () => {
-            const res = await cancelMyReservation(id);
+            const res = await KINDS[kind].run(id);
             setError(res.ok ? null : (res.message ?? "Грешка"));
             if (res.ok) onDone?.();
           });
