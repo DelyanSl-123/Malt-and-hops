@@ -77,3 +77,18 @@ test("client gets a profile with own bookings and no admin access", async ({ pag
   await page.goto("/reservations");
   await expect(page.locator("#name")).toHaveValue("Иван Петров");
 });
+
+test("admin can open the public site's pages from the panel, also on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await login(page, "admin@demo.bg");
+  await expect(page).toHaveURL(/\/admin$/);
+  const site = page.getByRole("navigation", { name: "Страници на сайта" });
+  await expect(site.getByRole("link", { name: "Начало" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Към сайта" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Изход" })).toBeVisible();
+  await site.getByRole("link", { name: "Бири" }).click();
+  await expect(page).toHaveURL(/\/beers$/);
+  // the header's profile icon leads back to the panel
+  await page.getByRole("link", { name: /Профил/ }).first().click();
+  await expect(page).toHaveURL(/\/admin$/);
+});
