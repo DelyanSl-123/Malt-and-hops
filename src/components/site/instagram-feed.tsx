@@ -7,7 +7,7 @@ export async function InstagramFeed() {
   const [posts, s] = await Promise.all([getInstagramPosts(6), getSettings()]);
   if (!posts.length) return null;
   return (
-    <section aria-labelledby="ig-title" className="container-site py-14 md:py-20">
+    <section aria-labelledby="ig-title" className="home-band container-site py-16 md:py-24">
       <h2 id="ig-title" className="flex items-center gap-3">
         <InstagramIcon className="size-7 text-accent md:size-8" />
         <a

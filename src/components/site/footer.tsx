@@ -19,7 +19,7 @@ export async function Footer() {
     <footer className="bg-section-alt text-fg">
       <div className="container-site grid gap-10 pb-8 pt-14 md:grid-cols-[1fr_auto] md:pt-16">
         <div className="max-w-sm">
-          <Logo />
+          <Logo showName={false} markClassName="size-28 md:size-32" />
           <p className="mt-5 text-[15px] leading-relaxed text-muted">{s.tagline}</p>
           <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-3" aria-label="Профили">
             {socialLinks(s).map((l) => (
