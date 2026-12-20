@@ -8,8 +8,11 @@ export const KEG_MIN_NOTICE_DAYS = 2;
 export const KEG_MAX_DAYS_AHEAD = 180;
 export const MAX_KEGS_PER_REQUEST = 5;
 
-/** Bookable times (bar is open 16:00–01:00, last table at 22:30). */
-export const RESERVATION_TIMES = ["17:00", "17:30", "18:00", "18:30", "19:00", "19:30", "20:00", "20:30", "21:00", "21:30", "22:00", "22:30"];
+/** Bookable times (bar is open every day 14:00–02:00, last table at 23:00). */
+export const RESERVATION_TIMES = [
+  "14:00", "14:30", "15:00", "15:30", "16:00", "16:30", "17:00", "17:30", "18:00", "18:30",
+  "19:00", "19:30", "20:00", "20:30", "21:00", "21:30", "22:00", "22:30", "23:00",
+];
 
 const phoneRegex = /^\+?[0-9\s\-()]{7,20}$/;
 
@@ -24,10 +27,6 @@ export function addDays(isoDate: string, days: number): string {
   return d.toISOString().slice(0, 10);
 }
 
-/** Monday is the bar's day off. */
-export function isClosedDay(isoDate: string): boolean {
-  return new Date(`${isoDate}T12:00:00Z`).getUTCDay() === 1;
-}
 
 const name = z.string().trim().min(2, "Въведи име (поне 2 букви).").max(80, "Името е твърде дълго.");
 const phone = z.string().trim().regex(phoneRegex, "Въведи валиден телефон, напр. +359 88 123 4567.");
@@ -56,8 +55,7 @@ export function reservationSchema(today = sofiaToday()) {
     .object({
       date: isoDate
         .refine((d) => d >= today, "Датата е в миналото.")
-        .refine((d) => d <= last, `Резервации до ${RESERVATION_DAYS_AHEAD} дни напред.`)
-        .refine((d) => !isClosedDay(d), "В понеделник почиваме."),
+        .refine((d) => d <= last, `Резервации до ${RESERVATION_DAYS_AHEAD} дни напред.`),
       time: z.enum(RESERVATION_TIMES, { error: "Избери час." }),
       guests: z.coerce
         .number({ error: "Избери брой гости." })

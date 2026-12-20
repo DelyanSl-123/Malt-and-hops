@@ -131,7 +131,7 @@ const settingsSchema = z.object({
     .string()
     .trim()
     .max(200)
-    .refine((v) => v === "" || /^https:\/\/(www\.|m\.)?facebook\.com\/[^?#\s]+$/.test(v), "Постоянен линк, напр. https://www.facebook.com/maltsihmel"),
+    .refine((v) => v === "" || /^https:\/\/(www\.|m\.)?facebook\.com\/[^?#\s]+$/.test(v), "Постоянен линк, напр. https://www.facebook.com/malcihmel"),
   google_maps_url: z
     .string()
     .trim()

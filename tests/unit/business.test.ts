@@ -35,15 +35,15 @@ describe("contact links", () => {
     expect(telHref("+359 88 000 0000")).toBe("tel:+359880000000");
   });
   it("lists only the profiles that are filled in", () => {
-    expect(socialLinks(seedSettings).map((l) => l.key)).toEqual(["instagram"]);
+    expect(socialLinks({ ...seedSettings, facebook_url: "", google_maps_url: "" }).map((l) => l.key)).toEqual(["instagram"]);
     const all = socialLinks({
       ...seedSettings,
-      facebook_url: "https://www.facebook.com/maltsihmel",
+      facebook_url: "https://www.facebook.com/malcihmel",
       google_maps_url: "https://maps.app.goo.gl/abc123",
     });
     expect(all.map((l) => l.href)).toEqual([
-      "https://www.instagram.com/maltsihmel/",
-      "https://www.facebook.com/maltsihmel",
+      "https://www.instagram.com/malcihmel/",
+      "https://www.facebook.com/malcihmel",
       "https://maps.app.goo.gl/abc123",
     ]);
   });

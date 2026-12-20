@@ -1,8 +1,8 @@
 -- Demo content for a fresh database (mirrors src/lib/seed.ts). Safe to run once after the migration.
 
 insert into public.settings (id, name, tagline, address, address_note, city, phone, email, hours, hours_note, instagram, map_query, about, founded)
-values (1, 'Малц & Хмел', 'Крафт бира, добри хора и още по-добри вечери.', 'ул. „Хмел“ 12', '2 мин. от метро „НДК“', 'София',
-        '+359 88 000 0000', 'zdravei@maltsihmel.bg', 'Вт–Нд 16:00–01:00', 'Пн почиваме', 'maltsihmel', 'НДК, София',
+values (1, 'Малц & Хмел', 'Крафт бира, добри хора и още по-добри вечери.', 'ул. „7-ми Септември“ 37', 'Двора на ДАП, Хале 14', 'Силистра',
+        '+359 87 857 3539', 'resonance.silistra@gmail.com', 'Пн–Нд 14:00–02:00', 'Работим всеки ден', 'malcihmel', 'ул. 7-ми Септември 37, 7500 Силистра',
         'Отворихме през 2019 с една идея: бар за хора, които обичат хубава бира. 40+ крана, 15 независими пивоварни от цяла България и екип, който с удоволствие ще ти намери следващата любима бира.', 2019)
 on conflict (id) do nothing;
 

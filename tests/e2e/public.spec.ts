@@ -91,7 +91,7 @@ test("header has a call button on mobile and desktop", async ({ page }) => {
 
 test("contact form takes an optional phone and the page shows hours", async ({ page }) => {
   await page.goto("/contact");
-  await expect(page.getByRole("main").getByText("Вт–Нд 16:00–01:00")).toBeVisible();
+  await expect(page.getByRole("main").getByText("Пн–Нд 14:00–02:00")).toBeVisible();
   const phone = page.getByLabel("Телефон (по желание)");
   await expect(phone).toHaveAttribute("type", "tel");
   await expect(phone).toHaveAttribute("autocomplete", "tel");
@@ -110,5 +110,5 @@ test("structured data lists hours and profiles", async ({ page }) => {
   const blocks = await page.locator('script[type="application/ld+json"]').allTextContents();
   const bar = blocks.map((b) => JSON.parse(b)).find((d) => d["@type"] === "BarOrPub");
   expect(bar.openingHoursSpecification[0].dayOfWeek).toContain("Saturday");
-  expect(bar.sameAs).toContain("https://www.instagram.com/maltsihmel/");
+  expect(bar.sameAs).toContain("https://www.instagram.com/malcihmel/");
 });

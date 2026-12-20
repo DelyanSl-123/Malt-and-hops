@@ -18,26 +18,28 @@ export async function Footer() {
   return (
     <footer className="bg-section-alt text-fg">
       <div className="container-site grid gap-10 pb-8 pt-14 md:grid-cols-[1fr_auto] md:pt-16">
-        <div className="max-w-sm">
-          <Logo showName={false} markClassName="size-28 md:size-32" />
-          <p className="mt-5 text-[15px] leading-relaxed text-muted">{s.tagline}</p>
-          <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-3" aria-label="Профили">
-            {socialLinks(s).map((l) => (
-              <li key={l.key}>
-                <a
-                  href={l.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-3 text-xs font-extrabold uppercase tracking-[0.1em] text-accent-text hover:underline"
-                >
-                  <span className="grid size-11 place-items-center rounded-full bg-surface-2">
-                    <SocialIcon kind={l.key} className="size-5 text-fg" />
-                  </span>
-                  {l.label}
-                </a>
-              </li>
-            ))}
-          </ul>
+        <div className="flex max-w-xl items-center gap-5 md:gap-8">
+          <Logo showName={false} className="shrink-0" markClassName="size-24 sm:size-28 md:size-32" />
+          <div>
+            <p className="text-[15px] leading-relaxed text-muted">{s.tagline}</p>
+            <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-3" aria-label="Профили">
+              {socialLinks(s).map((l) => (
+                <li key={l.key}>
+                  <a
+                    href={l.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-3 text-xs font-extrabold uppercase tracking-[0.1em] text-accent-text hover:underline"
+                  >
+                    <span className="grid size-11 place-items-center rounded-full bg-surface-2">
+                      <SocialIcon kind={l.key} className="size-5 text-fg" />
+                    </span>
+                    {l.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
         <div className="grid grid-cols-2 gap-10 sm:gap-16">
           <nav aria-label="Разгледай">

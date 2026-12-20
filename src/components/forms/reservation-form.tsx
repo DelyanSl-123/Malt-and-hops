@@ -8,7 +8,7 @@ import { submitReservation } from "@/lib/actions/public";
 import { initialFormState } from "@/lib/form-state";
 import { guestsLabel, sofiaParts } from "@/lib/format";
 import type { BarEvent } from "@/lib/types";
-import { MAX_GUESTS_ONLINE, RESERVATION_DAYS_AHEAD, RESERVATION_TIMES, addDays, isClosedDay } from "@/lib/validation";
+import { MAX_GUESTS_ONLINE, RESERVATION_DAYS_AHEAD, RESERVATION_TIMES, addDays } from "@/lib/validation";
 import { Button } from "../ui/button";
 import { chipClass } from "../ui/chip";
 import { FieldError, FormMessage, Honeypot, Label, SuccessPanel, errorProps, useMyContact, useSofiaToday } from "./fields";
@@ -52,7 +52,7 @@ export function ReservationForm({ events, phone }: { events: BarEvent[]; phone: 
   }
 
   const quickDays = today
-    ? Array.from({ length: 8 }, (_, i) => addDays(today, i)).filter((d) => !isClosedDay(d)).slice(0, 5)
+    ? Array.from({ length: 5 }, (_, i) => addDays(today, i))
     : [];
   const effectiveDate = date || quickDays[0] || "";
 
