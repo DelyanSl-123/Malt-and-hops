@@ -29,6 +29,15 @@ const booking = (extra = {}) => ({
   name: "Проверка", phone: "0880000000", date: tomorrow, time: "19:00", guests: 2, note: "verify-supabase", ...extra,
 });
 
+// Stop early when the project cannot be reached, so "cannot" checks don't pass by accident.
+try {
+  const res = await fetch(`${url}/auth/v1/health`, { headers: { apikey: key } });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+} catch (error) {
+  console.error(`✗ cannot reach ${url} (${error.message}). Check the URL, the key and the network.`);
+  process.exit(1);
+}
+
 // Guest (not signed in)
 const anon = createClient(url, key, opts);
 {
@@ -44,13 +53,15 @@ const anon = createClient(url, key, opts);
   check("guest cannot book as already confirmed", Boolean(badErr));
   const { error: beerErr, count } = await anon.from("beers").update({ price_eur: 0 }, { count: "exact" }).eq("slug", "hmelna-burya");
   check("guest cannot change prices", Boolean(beerErr) || count === 0);
+  const { error: rpcErr } = await anon.rpc("admin_list_users");
+  check("guest cannot list users", Boolean(rpcErr));
 }
 
 // Client
 const client = await signIn("client@demo.bg");
 {
-  const { data: me } = await client.from("profiles").select("role").single();
-  check("client has role client", me?.role === "client", me?.role);
+  const { data: role } = await client.rpc("my_role");
+  check("client has role client", role === "client", role);
   const { data: { user } } = await client.auth.getUser();
   const { error: insErr } = await client.from("reservations").insert(booking({ user_id: user.id }));
   check("client can book for themselves", !insErr, insErr?.message);
@@ -65,8 +76,8 @@ const client = await signIn("client@demo.bg");
 // Staff
 const staff = await signIn("staff@demo.bg");
 {
-  const { data: me } = await staff.from("profiles").select("role").single();
-  check("staff has role staff", me?.role === "staff", me?.role);
+  const { data: role } = await staff.rpc("my_role");
+  check("staff has role staff", role === "staff", role);
   const { data: all } = await staff.from("reservations").select("id, user_id");
   check("staff sees all reservations", all.some((r) => r.user_id === null) && all.some((r) => r.user_id !== null));
   const { error: upErr, count: upCount } = await staff.from("beers").update({ available: true }, { count: "exact" }).eq("slug", "hmelna-burya");
@@ -80,8 +91,8 @@ const staff = await signIn("staff@demo.bg");
 // Admin
 const admin = await signIn("admin@demo.bg");
 {
-  const { data: me } = await admin.from("profiles").select("role").single();
-  check("admin has role admin", me?.role === "admin", me?.role);
+  const { data: role } = await admin.rpc("my_role");
+  check("admin has role admin", role === "admin", role);
   const { data: users, error } = await admin.rpc("admin_list_users");
   check("admin lists users", !error && users.length >= 3, error?.message ?? `${users?.length} users`);
   const { count, error: delErr } = await admin.from("reservations").delete({ count: "exact" }).eq("note", "verify-supabase");
