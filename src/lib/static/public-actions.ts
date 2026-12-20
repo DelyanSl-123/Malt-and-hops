@@ -1,0 +1,118 @@
+// Browser-side stand-in for src/lib/actions/public.ts, used only in the static
+// GitHub Pages demo (scripts/prepare-static-export.mjs swaps it in), where there
+// is no server to run server actions. Same function names and return shapes.
+//
+// With Supabase configured, the forms insert straight into Supabase with the public
+// key: Row Level Security already lets anonymous visitors create reservations,
+// keg requests and contact messages (status "new", no user id), and nothing else.
+// Without Supabase, the forms validate and answer, but nothing is saved.
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import type { FormState } from "../form-state";
+import { isSupabaseConfigured, supabaseAnonKey, supabaseUrl } from "../supabase/config";
+import {
+  contactSchema,
+  fieldErrors,
+  formDataToObject,
+  kegRequestSchema,
+  reservationSchema,
+} from "../validation";
+
+let client: SupabaseClient | null = null;
+function browserClient(): SupabaseClient | null {
+  if (!isSupabaseConfigured) return null;
+  client ??= createClient(supabaseUrl, supabaseAnonKey, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  return client;
+}
+
+const SAVE_FAILED = "Нещо се обърка и заявката не е записана. Опитай пак или ни се обади.";
+const DEMO_NOTE = " (Демо версия: заявката не е записана.)";
+
+async function insert(table: string, row: Record<string, unknown>): Promise<"saved" | "demo" | "failed"> {
+  const db = browserClient();
+  if (!db) return "demo";
+  const { error } = await db.from(table).insert(row);
+  if (error) {
+    console.error(`[${table}]`, error);
+    return "failed";
+  }
+  return "saved";
+}
+
+const RESERVATION_KEYS = ["date", "time", "guests", "name", "phone", "email", "note", "event_id", "adults", "website"];
+
+export async function submitReservation(_prev: FormState, formData: FormData): Promise<FormState> {
+  const values = formDataToObject(formData, RESERVATION_KEYS);
+  const parsed = reservationSchema().safeParse(values);
+  if (!parsed.success) {
+    return { status: "error", message: "Провери полетата в червено.", errors: fieldErrors(parsed.error), values };
+  }
+  const { adults: _adults, website: _website, ...data } = parsed.data;
+  const result = await insert("reservations", {
+    ...data,
+    email: data.email ?? null,
+    note: data.note ?? null,
+    event_id: data.event_id ?? null,
+    user_id: null,
+    status: "new",
+  });
+  if (result === "failed") return { status: "error", message: SAVE_FAILED, values };
+  return {
+    status: "success",
+    message:
+      `Готово, ${data.name.split(" ")[0]}! Ще потвърдим резервацията с обаждане или SMS до 15 минути.` +
+      (result === "demo" ? DEMO_NOTE : ""),
+  };
+}
+
+const KEG_KEYS = ["package_id", "quantity", "event_date", "beer_preference", "delivery", "address", "name", "phone", "email", "note", "adult", "website"];
+
+export async function submitKegRequest(_prev: FormState, formData: FormData): Promise<FormState> {
+  const values = formDataToObject(formData, KEG_KEYS);
+  const parsed = kegRequestSchema().safeParse(values);
+  if (!parsed.success) {
+    return { status: "error", message: "Провери полетата в червено.", errors: fieldErrors(parsed.error), values };
+  }
+  const { adult: _adult, website: _website, ...data } = parsed.data;
+  const result = await insert("keg_requests", {
+    ...data,
+    email: data.email ?? null,
+    note: data.note ?? null,
+    beer_preference: data.beer_preference ?? null,
+    address: data.delivery ? (data.address ?? null) : null,
+    user_id: null,
+    status: "new",
+  });
+  if (result === "failed") return { status: "error", message: SAVE_FAILED, values };
+  return {
+    status: "success",
+    message:
+      "Заявката е приета! Ще ти се обадим до края на деня, за да уточним бирата, доставката и депозита." +
+      (result === "demo" ? DEMO_NOTE : ""),
+  };
+}
+
+export async function submitContact(_prev: FormState, formData: FormData): Promise<FormState> {
+  const values = formDataToObject(formData, ["email", "message", "website"]);
+  const parsed = contactSchema.safeParse(values);
+  if (!parsed.success) {
+    return { status: "error", message: "Провери полетата в червено.", errors: fieldErrors(parsed.error), values };
+  }
+  const result = await insert("contact_messages", { email: parsed.data.email, message: parsed.data.message });
+  if (result === "failed") return { status: "error", message: SAVE_FAILED, values };
+  return { status: "success", message: "Благодарим! Отговаряме до 24 часа." + (result === "demo" ? DEMO_NOTE : "") };
+}
+
+/** No accounts in the static demo. */
+export async function getMyContact(): Promise<{ name: string; phone: string; email: string } | null> {
+  return null;
+}
+
+export async function cancelMyReservation(_id: string): Promise<{ ok: boolean; message?: string }> {
+  return { ok: false, message: "Профилите не работят в демо версията." };
+}
+
+export async function whoAmI(): Promise<{ name: string; role: string } | null> {
+  return null;
+}

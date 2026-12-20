@@ -1,6 +1,7 @@
 import { Play } from "lucide-react";
 import { getInstagramPosts, getSettings } from "@/lib/data";
 import { InstagramIcon } from "./icons";
+import { withBasePath } from "@/lib/base-path";
 
 export async function InstagramFeed() {
   const [posts, s] = await Promise.all([getInstagramPosts(6), getSettings()]);
@@ -31,7 +32,7 @@ export async function InstagramFeed() {
               {/* Instagram CDN URLs expire, so they are not passed through the image optimizer. */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={p.image}
+                src={withBasePath(p.image)}
                 alt=""
                 loading="lazy"
                 className="size-full object-cover transition duration-500 group-hover:scale-110"

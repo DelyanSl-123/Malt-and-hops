@@ -5,8 +5,14 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { UserRound } from "lucide-react";
 import { whoAmI } from "@/lib/actions/public";
+import { isStaticDemo } from "@/lib/base-path";
 
 export function AccountLink() {
+  if (isStaticDemo) return null;
+  return <SignedInLink />;
+}
+
+function SignedInLink() {
   const pathname = usePathname();
   const [me, setMe] = useState<{ name: string; role: string } | null>(null);
 

@@ -1,0 +1,61 @@
+name: GitHub Pages demo
+
+# Static demo of the public site at https://<owner>.github.io/<repo>/.
+# The real site needs a Node server (login, roles, admin panel); this build leaves those out.
+# See "GitHub Pages demo" in README.md.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  # Rebuild every morning, so the demo picks up changes made in Supabase and drops past events.
+  schedule:
+    - cron: "0 4 * * *"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      STATIC_EXPORT: "1"
+      NEXT_PUBLIC_STATIC_DEMO: "1"
+      NEXT_TELEMETRY_DISABLED: "1"
+      NEXT_PUBLIC_BASE_PATH: /${{ github.event.repository.name }}
+      NEXT_PUBLIC_SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
+      # Public values (they end up in the browser anyway; Row Level Security protects the data).
+      # Override with repository variables, or set them to empty to build on the sample data.
+      NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL || 'https://kkgpxwkskyfrfpybslur.supabase.co' }}
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_-x1ZazED8-aspxjdItv8rg_EBZe0tif' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Remove the server-only parts
+        run: node scripts/prepare-static-export.mjs
+      - run: npm run build
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: out
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

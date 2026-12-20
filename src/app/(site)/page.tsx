@@ -12,6 +12,7 @@ import { EventCard } from "@/components/site/event-card";
 import { StyleMarquee } from "@/components/site/marquee";
 import { LogoVideo } from "@/components/site/logo";
 import { InstagramFeed } from "@/components/site/instagram-feed";
+import { withBasePath } from "@/lib/base-path";
 
 export default async function HomePage() {
   const [settings, beers, featured, events, gallery, kegs] = await Promise.all([
@@ -32,8 +33,8 @@ export default async function HomePage() {
         {settings.hero_video_url ? (
           <video
             className="absolute inset-0 -z-10 size-full object-cover"
-            src={settings.hero_video_url}
-            poster="/images/friends.webp"
+            src={withBasePath(settings.hero_video_url)}
+            poster={withBasePath("/images/friends.webp")}
             autoPlay
             muted
             loop

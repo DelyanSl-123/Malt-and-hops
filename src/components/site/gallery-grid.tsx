@@ -7,6 +7,7 @@ import { ChevronLeft, ChevronRight, Play, X } from "lucide-react";
 import type { GalleryCategory, GalleryItem } from "@/lib/types";
 import { Chip } from "../ui/chip";
 import { Button } from "../ui/button";
+import { withBasePath } from "@/lib/base-path";
 
 type Filter = "all" | "video" | GalleryCategory;
 const FILTERS: { key: Filter; label: string }[] = [
@@ -119,7 +120,7 @@ export function GalleryGrid({ items }: { items: GalleryItem[] }) {
           >
             <div className="relative h-[80dvh] w-full max-w-5xl" onClick={(e) => e.stopPropagation()}>
               {isRealVideo(current) ? (
-                <video src={current.url} poster={current.poster_url ?? undefined} controls autoPlay playsInline className="size-full rounded-2xl object-contain" />
+                <video src={withBasePath(current.url)} poster={withBasePath(current.poster_url)} controls autoPlay playsInline className="size-full rounded-2xl object-contain" />
               ) : (
                 <Image src={current.poster_url ?? current.url} alt={current.alt} fill sizes="100vw" className="rounded-2xl object-contain" />
               )}

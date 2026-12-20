@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Manrope, Unbounded } from "next/font/google";
 import { siteUrl } from "@/lib/site";
+import { isStaticDemo } from "@/lib/base-path";
 import "./globals.css";
 
 const unbounded = Unbounded({
@@ -34,7 +35,8 @@ export const metadata: Metadata = {
     images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "Малц & Хмел – крафт бира бар" }],
   },
   twitter: { card: "summary_large_image" },
-  robots: { index: true, follow: true },
+  // The GitHub Pages demo stays out of search results; the real site is indexed.
+  robots: isStaticDemo ? { index: false, follow: false } : { index: true, follow: true },
 };
 
 export const viewport: Viewport = {
