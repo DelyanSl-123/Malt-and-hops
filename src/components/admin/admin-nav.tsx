@@ -35,7 +35,8 @@ const ITEMS: { href: string; label: string; area: Area; icon: typeof Beer }[] = 
 ];
 
 export function AdminNav({ role, badges }: { role: Role; badges: Partial<Record<string, number>> }) {
-  const pathname = usePathname();
+  // Without the trailing slash the static demo adds ("/admin/beers/").
+  const pathname = usePathname().replace(/(.)\/$/, "$1");
   return (
     <nav aria-label="Админ навигация">
       <ul className="flex gap-1 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible">

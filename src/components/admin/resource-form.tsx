@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState, useState } from "react";
 import { saveResourceAction } from "@/lib/actions/admin";
 import { initialFormState } from "@/lib/form-state";
+import { withBasePath } from "@/lib/base-path";
 import { RESOURCES, type Field, type ResourceKey } from "@/lib/admin/resources";
 import { Button, buttonClass } from "../ui/button";
 import { cn } from "../ui/cn";
@@ -19,10 +20,10 @@ function MediaField({ field, value, error }: { field: Field; value: string; erro
       <div className="grid size-32 shrink-0 place-items-center overflow-hidden rounded-xl bg-surface-2 text-xs text-muted">
         {shown ? (
           isVideo ? (
-            <video src={shown} className="size-full object-cover" muted />
+            <video src={withBasePath(shown)} className="size-full object-cover" muted />
           ) : (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={shown} alt="" className="size-full object-cover" />
+            <img src={withBasePath(shown)} alt="" className="size-full object-cover" />
           )
         ) : (
           "Няма файл"

@@ -19,7 +19,7 @@ export function StaticLogin() {
     currentBrowserUser()
       .then((u) => {
         if (!alive) return;
-        if (u) window.location.replace(withBasePath(next || "/account/"));
+        if (u) window.location.replace(withBasePath(next || (u.role === "client" ? "/account/" : "/admin/")));
         else setState({ next, linkError: sp.get("error") === "link" || hasLinkError() });
       })
       .catch(() => alive && setState({ next, linkError: false }));
