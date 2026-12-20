@@ -127,7 +127,7 @@ export type Settings = {
   /** Machine-readable hours for Google, e.g. `Tu-Su 16:00-01:00` (see lib/business.ts). */
   opening_hours: string;
   instagram: string;
-  /** Permanent page link, e.g. https://www.facebook.com/maltsihmel. Empty = hidden. */
+  /** Permanent page link, e.g. https://www.facebook.com/malcihmel. Empty = hidden. */
   facebook_url: string;
   /** Google Maps share link of the business profile (https://maps.app.goo.gl/…). Empty = hidden. */
   google_maps_url: string;

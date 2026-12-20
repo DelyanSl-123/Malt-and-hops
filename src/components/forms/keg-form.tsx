@@ -100,7 +100,7 @@ export function KegForm({ packages, beerNames }: { packages: KegPackage[]; beerN
         {delivery && (
           <div>
             <Label htmlFor="address">Адрес за доставка</Label>
-            <input id="address" name="address" autoComplete="street-address" defaultValue={v.address} placeholder="София, ул. …" className="field" {...errorProps(state, "address")} />
+            <input id="address" name="address" autoComplete="street-address" defaultValue={v.address} placeholder="Силистра, ул. …" className="field" {...errorProps(state, "address")} />
             <FieldError id="address-error" message={state.errors?.address} />
           </div>
         )}

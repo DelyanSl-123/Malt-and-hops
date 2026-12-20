@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addDays, contactSchema, fieldErrors, isClosedDay, kegRequestSchema, reservationSchema, sofiaToday } from "@/lib/validation";
+import { addDays, contactSchema, fieldErrors, kegRequestSchema, reservationSchema, sofiaToday } from "@/lib/validation";
 
 // 2026-12-18 is a Friday; 2026-12-21 is a Monday.
 const TODAY = "2026-12-18";
@@ -20,10 +20,6 @@ describe("dates", () => {
   it("adds days across month and year boundaries", () => {
     expect(addDays("2026-12-30", 3)).toBe("2027-01-02");
     expect(addDays("2027-03-01", -1)).toBe("2027-02-28");
-  });
-  it("knows Monday is closed", () => {
-    expect(isClosedDay("2026-12-21")).toBe(true);
-    expect(isClosedDay("2026-12-22")).toBe(false);
   });
   it("uses Sofia time for today", () => {
     // 23:30 UTC on 31 Dec is already 1 Jan in Sofia.
@@ -48,13 +44,13 @@ describe("reservationSchema", () => {
     expect(errorsFor({ date: TODAY })).toEqual({});
     expect(errorsFor({ date: "2026-12-17" }).date).toMatch(/миналото/);
   });
-  it("rejects Mondays", () => {
-    expect(errorsFor({ date: "2026-12-21" }).date).toMatch(/понеделник/);
+  it("accepts every day of the week, Monday too", () => {
+    expect(errorsFor({ date: "2026-12-21" })).toEqual({});
   });
   it("accepts 60 days ahead but not 61", () => {
     const d60 = addDays(TODAY, 60);
     const d61 = addDays(TODAY, 61);
-    if (!isClosedDay(d60)) expect(errorsFor({ date: d60 })).toEqual({});
+    expect(errorsFor({ date: d60 })).toEqual({});
     expect(errorsFor({ date: d61 }).date).toBeDefined();
   });
   it.each([
@@ -67,8 +63,8 @@ describe("reservationSchema", () => {
     expect(Boolean(errorsFor({ guests }).guests)).toBe(invalid);
   });
   it("only allows listed times", () => {
-    expect(errorsFor({ time: "16:30" }).time).toBeDefined();
-    expect(errorsFor({ time: "23:00" }).time).toBeDefined();
+    expect(errorsFor({ time: "13:30" }).time).toBeDefined();
+    expect(errorsFor({ time: "23:30" }).time).toBeDefined();
   });
   it("requires name, valid phone and the 18+ confirmation", () => {
     const e = errorsFor({ name: " A ", phone: "abc", adults: undefined });

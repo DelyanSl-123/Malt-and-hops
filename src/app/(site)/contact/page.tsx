@@ -15,7 +15,7 @@ const SOCIAL_SUB = {
 
 export const metadata: Metadata = {
   title: "Контакти",
-  description: "Адрес, работно време, телефон и карта до Малц & Хмел в София.",
+  description: "Адрес, работно време, телефон и карта до Малц & Хмел в Силистра.",
   alternates: { canonical: "/contact" },
 };
 
