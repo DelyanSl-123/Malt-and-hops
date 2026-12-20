@@ -10,7 +10,8 @@ const BOT_GROUPS = aiBotGroups();
 const botCounts = new Map<string, number>();
 
 /**
- * AI crawlers and chatbot fetchers get 403 on every page, image and API call. robots.txt stays
+ * AI crawlers in the blocked groups (AI_BOT_BLOCK, default: training) get 403 on every page,
+ * image and API call. robots.txt stays
  * readable for them, so they can see they are excluded. Normal browsers, Googlebot and link
  * previews are not matched. A scraper that pretends to be a browser passes: see README.
  */

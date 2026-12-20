@@ -180,7 +180,7 @@ test("the session warning appears 2 minutes before the idle sign-out", async ({ 
   await expect(dialog).toHaveCount(0);
 });
 
-test("AI crawlers get 403, browsers, Googlebot and link previews do not, robots.txt stays open", async ({ request }) => {
+test("AI training crawlers get 403; browsers, Googlebot, link previews and AI answer bots do not; robots.txt stays open", async ({ request }) => {
   const ua = {
     chrome: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36",
     safari: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1",
@@ -191,11 +191,12 @@ test("AI crawlers get 403, browsers, Googlebot and link previews do not, robots.
     claude: "Mozilla/5.0 (compatible; ClaudeBot/1.0; +claudebot@anthropic.com)",
     perplexity: "Mozilla/5.0 (compatible; PerplexityBot/1.0; +https://perplexity.ai/perplexitybot)",
   };
-  for (const name of ["chrome", "safari", "googlebot", "facebook"] as const) {
+  // Default AI_BOT_BLOCK=training: chatbots and AI search may still read the site, so the bar shows up in their answers.
+  for (const name of ["chrome", "safari", "googlebot", "facebook", "chatgpt", "perplexity"] as const) {
     const r = await request.get("/", { headers: { "user-agent": ua[name] } });
     expect(r.status(), name).toBe(200);
   }
-  for (const name of ["gptbot", "chatgpt", "claude", "perplexity"] as const) {
+  for (const name of ["gptbot", "claude"] as const) {
     const r = await request.get("/beers", { headers: { "user-agent": ua[name] } });
     expect(r.status(), name).toBe(403);
     expect(r.headers()["cache-control"]).toBe("no-store");
@@ -205,6 +206,8 @@ test("AI crawlers get 403, browsers, Googlebot and link previews do not, robots.
   }
   const robots = await (await request.get("/robots.txt")).text();
   expect(robots).toContain("User-Agent: GPTBot");
+  expect(robots).not.toContain("User-Agent: ChatGPT-User");
+  expect(robots).not.toContain("User-Agent: PerplexityBot");
   expect(robots).toMatch(/User-Agent: \*\nAllow: \//);
   const home = await request.get("/", { headers: { "user-agent": ua.chrome } });
   expect(home.headers()["x-robots-tag"]).toBe("noai, noimageai");

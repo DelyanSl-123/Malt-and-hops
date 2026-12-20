@@ -29,9 +29,15 @@ export const ALL_AI_GROUPS: AiBotGroup[] = ["training", "search", "userFetch"];
 /** Opt-out tokens read from robots.txt only; Google and Apple crawl with their normal bots. */
 const ROBOTS_ONLY = new Set<string>(["Google-Extended", "Applebot-Extended"]);
 
-/** AI_BOT_BLOCK=training,search,userFetch (default: all three; "none" turns blocking off). */
+/**
+ * The site owner's choice (2026-12-20): block only the crawlers that collect data for training,
+ * so the bar still shows up in ChatGPT/Claude/Perplexity answers and AI search.
+ */
+export const DEFAULT_AI_GROUPS: AiBotGroup[] = ["training"];
+
+/** AI_BOT_BLOCK=training,search,userFetch (default: training only; "none" turns blocking off). */
 export function aiBotGroups(env = process.env.AI_BOT_BLOCK): AiBotGroup[] {
-  if (!env) return ALL_AI_GROUPS;
+  if (!env) return DEFAULT_AI_GROUPS;
   if (env.trim() === "none") return [];
   return env
     .split(",")
