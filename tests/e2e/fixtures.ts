@@ -97,8 +97,13 @@ export function forgetTwoFactor(email: string) {
  * Signs in with the demo password. Staff and admins must use two-factor sign-in: on their first
  * sign-in the helper sets it up, later it enters the code, and it ends where the user lands.
  */
+let loginCount = 0;
+
 export async function login(page: Page, email: string) {
   await page.context().clearCookies();
+  // Every test signs in from 127.0.0.1, so a full run would hit the per-IP sign-in limit
+  // (20 per 15 minutes). Give each sign-in its own documentation-range address instead.
+  await page.setExtraHTTPHeaders({ "x-forwarded-for": `198.51.100.${(++loginCount % 250) + 1}` });
   await page.goto("/login");
   await page.locator("#email").fill(email);
   await page.locator("#password").fill(DEMO_PASSWORD);
