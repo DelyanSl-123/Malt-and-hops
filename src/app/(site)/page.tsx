@@ -142,7 +142,7 @@ export default async function HomePage() {
             </LinkButton>
           }
         />
-        <ul className="relative -mx-5 mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 md:mx-0 md:grid md:grid-cols-2 md:overflow-visible md:px-0 lg:grid-cols-4">
+        <ul className="relative -mx-5 mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto overflow-y-hidden px-5 pb-2 md:mx-0 md:grid md:grid-cols-2 md:overflow-visible md:px-0 lg:grid-cols-4">
           {featured.map((beer, i) => (
             <li
               key={beer.id}

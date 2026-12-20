@@ -42,6 +42,20 @@ for (const width of [320, 360, 412]) {
   });
 }
 
+test("swipe rows scroll sideways only, never up and down", async ({ page }) => {
+  for (const path of ["/", "/events"]) {
+    await page.goto(path);
+    await page.waitForLoadState("networkidle");
+    const rows = await page.evaluate(() =>
+      Array.from(document.querySelectorAll<HTMLElement>("body *"))
+        .filter((el) => getComputedStyle(el).overflowX === "auto" && el.scrollWidth > el.clientWidth)
+        .map((el) => ({ cls: el.className.slice(0, 40), y: getComputedStyle(el).overflowY, extra: el.scrollHeight - el.clientHeight })),
+    );
+    expect(rows.length, path).toBeGreaterThan(0);
+    for (const r of rows) expect(r.y === "hidden" || r.extra <= 0, `${path} ${r.cls}`).toBe(true);
+  }
+});
+
 const ADMIN_PAGES = [
   "/admin", "/admin/reservations", "/admin/keg-requests", "/admin/messages", "/admin/beers", "/admin/beers/beer-1",
   "/admin/events", "/admin/gallery", "/admin/reviews", "/admin/breweries", "/admin/keg-packages", "/admin/users",
