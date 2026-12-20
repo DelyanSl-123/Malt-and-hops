@@ -34,27 +34,32 @@ export default async function HomePage() {
   return (
     <>
       {/* Hero */}
-      <section className="relative isolate min-h-[620px] overflow-hidden bg-black text-cream md:min-h-[780px]">
-        {settings.hero_video_url ? (
-          <video
-            className="absolute inset-0 -z-10 size-full object-cover"
-            src={withBasePath(settings.hero_video_url)}
-            poster={withBasePath("/images/hero.webp")}
-            autoPlay
-            muted
-            loop
-            playsInline
-            aria-hidden
-          />
-        ) : (
-          <div className="absolute inset-0 -z-10 animate-kenburns">
-            <Image src="/images/hero.webp" alt="" fill priority fetchPriority="high" sizes="100vw" className="object-cover object-[78%_center] md:object-center" />
-          </div>
-        )}
-        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-black/80 via-black/45 to-black/10" />
-        <div className="absolute inset-x-0 bottom-0 -z-10 h-40 bg-gradient-to-t from-black/60 to-transparent" />
+      <section className="relative isolate overflow-hidden bg-black text-cream md:min-h-[780px]">
+        {/* Phones: the landscape photo sits in a 4:3 band at the top, so most of it stays visible
+            instead of being cropped to a thin strip behind the whole hero. */}
+        <div className="absolute inset-x-0 top-0 -z-10 aspect-[4/3] overflow-hidden md:inset-0 md:aspect-auto">
+          {settings.hero_video_url ? (
+            <video
+              className="absolute inset-0 size-full object-cover"
+              src={withBasePath(settings.hero_video_url)}
+              poster={withBasePath("/images/hero.webp")}
+              autoPlay
+              muted
+              loop
+              playsInline
+              aria-hidden
+            />
+          ) : (
+            <div className="absolute inset-0 animate-kenburns">
+              <Image src="/images/hero.webp" alt="" fill priority fetchPriority="high" sizes="100vw" className="object-cover object-[75%_center] md:object-center" />
+            </div>
+          )}
+        </div>
+        <div className="absolute inset-x-0 top-0 -z-10 aspect-[4/3] bg-gradient-to-b from-black/0 via-black/25 to-black md:hidden" />
+        <div className="absolute inset-0 -z-10 hidden bg-gradient-to-r from-black/80 via-black/45 to-black/10 md:block" />
+        <div className="absolute inset-x-0 bottom-0 -z-10 hidden h-40 bg-gradient-to-t from-black/60 to-transparent md:block" />
 
-        <div className="container-site flex min-h-[620px] flex-col justify-end pb-14 pt-24 md:min-h-[780px] md:justify-center md:pb-20">
+        <div className="container-site flex flex-col pb-14 pt-[56vw] md:min-h-[780px] md:justify-center md:pb-20 md:pt-24">
           <Reveal>
             <h1 className="font-display text-[clamp(3.25rem,11vw,8.5rem)] font-black uppercase leading-[0.92] tracking-[-0.03em]">
               <span className="block">Крафт.</span>
