@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { cn } from "../ui/cn";
+import { withBasePath } from "@/lib/base-path";
 
 export function LogoMark({ size = 44, className }: { size?: number; className?: string }) {
   return (
@@ -29,8 +30,8 @@ export function LogoVideo({ className }: { className?: string }) {
   return (
     <video
       className={cn("h-full w-full object-contain", className)}
-      src="/brand/logo-animated.mp4"
-      poster="/brand/logo-poster.jpg"
+      src={withBasePath("/brand/logo-animated.mp4")}
+      poster={withBasePath("/brand/logo-poster.jpg")}
       autoPlay
       muted
       loop

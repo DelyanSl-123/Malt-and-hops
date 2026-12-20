@@ -12,6 +12,7 @@ import { InstagramIcon } from "./icons";
 import { AccountLink } from "./account-link";
 import { buttonClass } from "../ui/button";
 import { cn } from "../ui/cn";
+import { isStaticDemo } from "@/lib/base-path";
 
 export function Header({ instagram }: { instagram: string }) {
   const pathname = usePathname();
@@ -133,9 +134,11 @@ export function Header({ instagram }: { instagram: string }) {
               <Link href="/reservations" className={buttonClass("primary", "lg")}>
                 Резервирай маса
               </Link>
-              <Link href="/account" className={buttonClass("outline", "lg")}>
-                Моят профил
-              </Link>
+              {!isStaticDemo && (
+                <Link href="/account" className={buttonClass("outline", "lg")}>
+                  Моят профил
+                </Link>
+              )}
               <a
                 href={`https://www.instagram.com/${instagram}/`}
                 target="_blank"
