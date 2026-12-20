@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { CalendarDays, Clock, LayoutDashboard, LogOut, ShieldCheck, Users } from "lucide-react";
 import { signOut } from "@/lib/actions/auth";
-import { isStaticDemo } from "@/lib/base-path";
 import { formatDateLong, guestsLabel } from "@/lib/format";
 import { ROLE_LABELS, isStaffRole, type Role } from "@/lib/roles";
 import type { KegPackage, KegRequest, Reservation } from "@/lib/types";
@@ -43,7 +42,7 @@ export function AccountView({
           <p className="mt-2 text-muted">{user.email}</p>
         </div>
         <div className="flex flex-wrap gap-3">
-          {isStaffRole(user.role) && !isStaticDemo && (
+          {isStaffRole(user.role) && (
             <Link href="/admin" className={buttonClass("primary", "md")}>
               <LayoutDashboard className="size-4" aria-hidden /> Админ панел
             </Link>

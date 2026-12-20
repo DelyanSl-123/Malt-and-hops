@@ -21,7 +21,7 @@ export function StaticLogin() {
       .then((u) => {
         if (!alive) return;
         if (u?.pending) window.location.replace(withBasePath(`/login/2fa/?next=${encodeURIComponent(next)}`));
-        else if (u) window.location.replace(withBasePath(next || "/account/"));
+        else if (u) window.location.replace(withBasePath(next || (u.role === "client" ? "/account/" : "/admin/")));
         else setState({ next, linkError: sp.get("error") === "link" || hasLinkError(), reason: sp.get("reason") });
       })
       .catch(() => alive && setState({ next, linkError: false }));

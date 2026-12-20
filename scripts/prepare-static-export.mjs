@@ -1,7 +1,10 @@
 // Turns the working tree into the static GitHub Pages demo. Run only on a throwaway
 // checkout (the Pages workflow does it on the CI runner): it DELETES the server-only
 // parts of the app, which a static export cannot contain:
-//   - admin panel, auth callback, proxy, /api/health
+//   - the server admin panel (src/app/admin), replaced by src/lib/static/admin-routes/*,
+//     whose pages read the session and data in the browser; and the admin server actions,
+//     replaced by src/lib/static/admin-actions.ts
+//   - auth callback, proxy, /api/health
 //   - robots.txt and sitemap.xml (generated per request; the demo is noindex anyway)
 //   - the "use cache" directives in src/lib/data.ts: static export does not support
 //     Cache Components yet (next.config.ts turns them off), and the data is read
@@ -11,7 +14,7 @@
 //   - the login and profile pages, which read the session on the server, replaced by
 //     src/lib/static/pages/* (registration and "forgot password" work as they are)
 // The normal `npm run build` (server, for real hosting) never runs this.
-import { copyFileSync, existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, cpSync, existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 if (!process.env.CI && !process.argv.includes("--force")) {
@@ -37,7 +40,11 @@ for (const path of serverOnly) {
   }
 }
 
+cpSync(join(root, "src/lib/static/admin-routes"), join(root, "src/app/admin"), { recursive: true });
+console.log("replaced src/app/admin with the browser version");
+
 const replacements = [
+  ["src/lib/static/admin-actions.ts", "src/lib/actions/admin.ts"],
   ["src/lib/static/public-actions.ts", "src/lib/actions/public.ts"],
   ["src/lib/static/auth-actions.ts", "src/lib/actions/auth.ts"],
   ["src/lib/static/security-actions.ts", "src/lib/actions/security.ts"],

@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { UserRound } from "lucide-react";
 import { whoAmI } from "@/lib/actions/public";
-import { isStaticDemo } from "@/lib/base-path";
 
 const iconClass = "relative grid size-11 place-items-center rounded-full transition hover:bg-white/10";
 
@@ -24,8 +23,7 @@ export function AccountLink() {
     };
   }, [pathname]);
 
-  // The static demo has no admin panel (it needs the server build), so staff land on their profile there.
-  const href = me ? (me.role === "client" || isStaticDemo ? "/account" : "/admin") : "/login";
+  const href = me ? (me.role === "client" ? "/account" : "/admin") : "/login";
   const label = me ? `Профил: ${me.name || "моят профил"}` : "Вход / регистрация";
   return (
     <Link href={href} className={iconClass} aria-label={label} title={label}>

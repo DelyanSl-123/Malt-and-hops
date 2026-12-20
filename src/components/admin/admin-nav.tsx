@@ -17,6 +17,7 @@ import {
   UtensilsCrossed,
   Wine,
 } from "lucide-react";
+import { isStaticDemo } from "@/lib/base-path";
 import { can, type Area, type Role } from "@/lib/roles";
 import { cn } from "../ui/cn";
 
@@ -36,12 +37,16 @@ const ITEMS: { href: string; label: string; area: Area; icon: typeof Beer }[] = 
   { href: "/admin/audit", label: "Журнал", area: "audit", icon: ScrollText },
 ];
 
+/** Pages the static GitHub Pages demo does not have (they need the server). */
+const SERVER_ONLY = new Set(["/admin/audit"]);
+
 export function AdminNav({ role, badges }: { role: Role; badges: Partial<Record<string, number>> }) {
-  const pathname = usePathname();
+  // Without the trailing slash the static demo adds ("/admin/beers/").
+  const pathname = usePathname().replace(/(.)\/$/, "$1");
   return (
     <nav aria-label="Админ навигация">
       <ul className="flex gap-1 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible">
-        {ITEMS.filter((i) => can(role, i.area)).map((i) => {
+        {ITEMS.filter((i) => can(role, i.area) && !(isStaticDemo && SERVER_ONLY.has(i.href))).map((i) => {
           const active = i.href === "/admin" ? pathname === "/admin" : pathname.startsWith(i.href);
           const badge = badges[i.href];
           return (
