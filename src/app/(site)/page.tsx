@@ -49,9 +49,9 @@ export default async function HomePage() {
         {/* Phones: a square crop at the top keeps all three glasses in view; md+: full-bleed. */}
         {settings.hero_video_url ? (
           <video
-            className="absolute inset-x-0 top-0 -z-10 aspect-square w-full object-cover object-[82%_center] sm:aspect-[4/3] md:inset-0 md:aspect-auto md:size-full md:object-center"
+            className="absolute inset-x-0 top-0 -z-10 aspect-square w-full object-cover object-[48%_center] sm:aspect-[4/3] md:inset-0 md:aspect-auto md:size-full md:object-center"
             src={withBasePath(settings.hero_video_url)}
-            poster={withBasePath("/images/hero.webp")}
+            poster={withBasePath("/images/hero-toast.webp")}
             autoPlay
             muted
             loop
@@ -62,13 +62,13 @@ export default async function HomePage() {
           <div className="absolute inset-x-0 top-0 -z-10 aspect-square overflow-hidden sm:aspect-[4/3] md:inset-0 md:aspect-auto">
             <div className="absolute inset-0 animate-kenburns">
               <Image
-                src="/images/hero.webp"
+                src="/images/hero-toast.webp"
                 alt=""
                 fill
                 priority
                 fetchPriority="high"
                 sizes="100vw"
-                className="object-cover object-[82%_center] md:object-center"
+                className="object-cover object-[48%_center] md:object-center"
               />
             </div>
           </div>
