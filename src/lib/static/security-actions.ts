@@ -121,6 +121,21 @@ export async function disableTwoFactor(password: string, code: string): Promise<
   return (await disableMfa(m.db, code)) ? { ok: true } : { ok: false, message: "Кодът не е верен.", field: "code" };
 }
 
+/** New phone or a leaked key: password + current code, old key off, new setup started. */
+export async function replaceTwoFactor(password: string, code: string): Promise<EnrollStartResult | { ok: false; message: string; field?: "code" | "password" }> {
+  const m = await me();
+  if (!m) return { ok: false, message: "Влез отново." };
+  if (!(await passwordMatches(m.user.email ?? "", password))) return { ok: false, message: "Паролата не е вярна.", field: "password" };
+  const err = codeError(code, false);
+  if (err) return { ok: false, message: err, field: "code" };
+  if (!(await disableMfa(m.db, code))) return { ok: false, message: "Кодът не е верен.", field: "code" };
+  try {
+    return { ok: true, ...(await startEnroll(m.db, m.user.email ?? "")) };
+  } catch {
+    return { ok: false, message: "Старият ключ е изключен. Опресни страницата и включи двуфакторния вход отново." };
+  }
+}
+
 export async function sessionPing(touch: boolean): Promise<{ state: SessionState; remainingMs: number }> {
   const m = await me();
   if (!m) return { state: "none", remainingMs: 0 };
