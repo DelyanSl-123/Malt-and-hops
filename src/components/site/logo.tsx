@@ -6,7 +6,7 @@ import { withBasePath } from "@/lib/base-path";
 export function LogoMark({ size = 56, className }: { size?: number; className?: string }) {
   return (
     <Image
-      src="/brand/logo-mark.webp"
+      src="/brand/logo-emblem.webp"
       alt=""
       width={size}
       height={size}
