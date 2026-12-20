@@ -18,8 +18,8 @@ import type {
 export const seedSettings: Settings = {
   name: "Малц & Хмел",
   tagline: "Крафт бира, добри хора и още по-добри вечери.",
-  address: "ул. „7-ми Септември“ 37",
-  address_note: "Двора на ДАП, Хале 14",
+  address: "ул. „7-ми Септември“ 37, Хале 14",
+  address_note: "Двора на ДАП",
   city: "Силистра",
   phone: "+359 87 857 3539",
   email: "resonance.silistra@gmail.com",
