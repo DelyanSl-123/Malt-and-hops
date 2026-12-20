@@ -28,7 +28,7 @@ export function Logo({
 }) {
   return (
     <Link href="/" className={cn("flex items-center gap-3", className)} aria-label="Малц & Хмел – начало">
-      <LogoMark size={showName ? 56 : 76} className={markClassName} />
+      <LogoMark size={showName ? 56 : 128} className={markClassName} />
       {showName && (
         <span className="font-display text-[15px] font-black uppercase tracking-tight sm:text-lg">Малц &amp; Хмел</span>
       )}
