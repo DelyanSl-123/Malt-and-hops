@@ -128,12 +128,23 @@ export type KegRequestInput = z.infer<ReturnType<typeof kegRequestSchema>>;
 export const contactSchema = z
   .object({
     email: z.string().trim().max(120).pipe(z.email("Въведи валиден имейл.")),
+    phone: z
+      .string()
+      .trim()
+      .optional()
+      .transform((v) => v || undefined)
+      .pipe(z.string().regex(phoneRegex, "Въведи валиден телефон, напр. +359 88 123 4567.").optional()),
     message: z.string().trim().min(10, "Съобщението е твърде кратко.").max(2000, "Съобщението е до 2000 знака."),
     website: honeypot,
   })
   .strict();
 
 export type ContactInput = z.infer<typeof contactSchema>;
+
+/** Row for `contact_messages`; the phone column is only sent when filled in. */
+export function contactRow(d: ContactInput): { email: string; message: string; phone?: string } {
+  return d.phone ? { email: d.email, phone: d.phone, message: d.message } : { email: d.email, message: d.message };
+}
 
 export type FieldErrors = Record<string, string>;
 

@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { getCurrentYear, getSettings } from "@/lib/data";
 import { Logo } from "./logo";
-import { InstagramIcon } from "./icons";
+import { SocialIcon } from "./social-icon";
+import { socialLinks, telHref } from "@/lib/business";
 import { CookieSettingsLink } from "./cookie-banner";
 
 const BROWSE = [
@@ -20,17 +21,23 @@ export async function Footer() {
         <div className="max-w-sm">
           <Logo />
           <p className="mt-5 text-[15px] leading-relaxed text-muted">{s.tagline}</p>
-          <a
-            href={`https://www.instagram.com/${s.instagram}/`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-5 inline-flex items-center gap-3 text-xs font-extrabold uppercase tracking-[0.1em] text-accent-text hover:underline"
-          >
-            <span className="grid size-11 place-items-center rounded-full bg-surface-2">
-              <InstagramIcon className="size-5 text-fg" />
-            </span>
-            @{s.instagram}
-          </a>
+          <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-3" aria-label="Профили">
+            {socialLinks(s).map((l) => (
+              <li key={l.key}>
+                <a
+                  href={l.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-3 text-xs font-extrabold uppercase tracking-[0.1em] text-accent-text hover:underline"
+                >
+                  <span className="grid size-11 place-items-center rounded-full bg-surface-2">
+                    <SocialIcon kind={l.key} className="size-5 text-fg" />
+                  </span>
+                  {l.label}
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
         <div className="grid grid-cols-2 gap-10 sm:gap-16">
           <nav aria-label="Разгледай">
@@ -53,7 +60,7 @@ export async function Footer() {
               </p>
               <p>{s.hours}</p>
               <p>
-                <a href={`tel:${s.phone.replace(/\s/g, "")}`} className="hover:text-accent-text">
+                <a href={telHref(s.phone)} className="hover:text-accent-text">
                   {s.phone}
                 </a>
               </p>

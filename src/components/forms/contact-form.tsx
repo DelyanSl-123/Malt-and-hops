@@ -26,8 +26,13 @@ export function ContactForm() {
           <FieldError id="email-error" message={state.errors?.email} />
         </div>
         <div>
+          <Label htmlFor="c-phone">Телефон (по желание)</Label>
+          <input id="c-phone" name="phone" type="tel" autoComplete="tel" inputMode="tel" defaultValue={v.phone} placeholder="+359 88 123 4567" className="field" {...errorProps(state, "phone")} />
+          <FieldError id="phone-error" message={state.errors?.phone} />
+        </div>
+        <div className="sm:col-span-2">
           <Label htmlFor="c-message">Съобщение</Label>
-          <textarea id="c-message" name="message" required rows={1} defaultValue={v.message} placeholder="Здрасти! Искам да…" className="field min-h-[54px] resize-y" {...errorProps(state, "message")} />
+          <textarea id="c-message" name="message" required rows={3} defaultValue={v.message} placeholder="Здрасти! Искам да…" className="field min-h-[54px] resize-y" {...errorProps(state, "message")} />
           <FieldError id="message-error" message={state.errors?.message} />
         </div>
       </div>

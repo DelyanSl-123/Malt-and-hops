@@ -24,7 +24,10 @@ export const seedSettings: Settings = {
   email: "zdravei@maltsihmel.bg",
   hours: "Вт–Нд 16:00–01:00",
   hours_note: "Пн почиваме",
+  opening_hours: "Tu-Su 16:00-01:00",
   instagram: "maltsihmel",
+  facebook_url: "",
+  google_maps_url: "",
   map_query: "НДК, София",
   hero_video_url: null,
   about:

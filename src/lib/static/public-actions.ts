@@ -10,6 +10,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { FormState } from "../form-state";
 import { isSupabaseConfigured, supabaseAnonKey, supabaseUrl } from "../supabase/config";
 import {
+  contactRow,
   contactSchema,
   fieldErrors,
   formDataToObject,
@@ -94,12 +95,12 @@ export async function submitKegRequest(_prev: FormState, formData: FormData): Pr
 }
 
 export async function submitContact(_prev: FormState, formData: FormData): Promise<FormState> {
-  const values = formDataToObject(formData, ["email", "message", "website"]);
+  const values = formDataToObject(formData, ["email", "phone", "message", "website"]);
   const parsed = contactSchema.safeParse(values);
   if (!parsed.success) {
     return { status: "error", message: "Провери полетата в червено.", errors: fieldErrors(parsed.error), values };
   }
-  const result = await insert("contact_messages", { email: parsed.data.email, message: parsed.data.message });
+  const result = await insert("contact_messages", contactRow(parsed.data));
   if (result === "failed") return { status: "error", message: SAVE_FAILED, values };
   return { status: "success", message: "Благодарим! Отговаряме до 24 часа." + (result === "demo" ? DEMO_NOTE : "") };
 }

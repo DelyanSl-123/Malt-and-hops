@@ -11,7 +11,7 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
   return (
     <>
       <AgeGate />
-      <Header instagram={settings.instagram} />
+      <Header instagram={settings.instagram} phone={settings.phone} />
       <main id="main" className="flex-1">
         {children}
       </main>

@@ -1,3 +1,4 @@
+import { openingHoursSpecification, socialLinks } from "@/lib/business";
 import { siteUrl } from "@/lib/site";
 import type { Settings } from "@/lib/types";
 
@@ -29,14 +30,8 @@ export function barJsonLd(s: Settings) {
       addressLocality: s.city,
       addressCountry: "BG",
     },
-    openingHoursSpecification: [
-      {
-        "@type": "OpeningHoursSpecification",
-        dayOfWeek: ["Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
-        opens: "16:00",
-        closes: "01:00",
-      },
-    ],
-    sameAs: [`https://www.instagram.com/${s.instagram}/`],
+    openingHoursSpecification: openingHoursSpecification(s.opening_hours),
+    ...(s.google_maps_url ? { hasMap: s.google_maps_url } : {}),
+    sameAs: socialLinks(s).map((l) => l.href),
   };
 }
