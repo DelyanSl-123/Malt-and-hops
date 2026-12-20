@@ -33,7 +33,6 @@ export function CodeInput({
         autoComplete="one-time-code"
         autoCapitalize="characters"
         spellCheck={false}
-        // eslint-disable-next-line jsx-a11y/no-autofocus -- the only field on the code step
         autoFocus={autoFocus}
         maxLength={allowRecovery ? 16 : 9}
         required

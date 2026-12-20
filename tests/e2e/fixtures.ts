@@ -79,6 +79,8 @@ export async function enableTwoFactor(page: Page, email: string): Promise<string
   lastStep.delete(email);
   await page.locator("#setup-code").fill(await nextCode(page, email));
   await page.getByRole("button", { name: "Включи", exact: true }).click();
+  // The codes appear once the server confirms the first code: wait for all ten.
+  await expect(page.getByTestId("recovery-codes").locator("li")).toHaveCount(10);
   const codes = await page.getByTestId("recovery-codes").locator("li").allTextContents();
   await page.getByLabel("Запазих кодовете на сигурно място").check();
   await page.getByRole("button", { name: "Готово" }).click();
