@@ -13,6 +13,11 @@ const securityHeaders = [
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   { key: "X-Frame-Options", value: "SAMEORIGIN" },
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+  // Browsers ignore HSTS over plain http, so local `next start` is unaffected.
+  { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
+  // Script and style sources are left open (Next.js inlines its bootstrap scripts);
+  // this only blocks framing by other sites, <base> hijacking and plugins.
+  { key: "Content-Security-Policy", value: "frame-ancestors 'self'; base-uri 'self'; object-src 'none'" },
 ];
 
 /**
