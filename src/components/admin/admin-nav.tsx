@@ -45,7 +45,7 @@ export function AdminNav({ role, badges }: { role: Role; badges: Partial<Record<
   const pathname = usePathname().replace(/(.)\/$/, "$1");
   return (
     <nav aria-label="Админ навигация">
-      <ul className="flex gap-1 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible">
+      <ul className="relative flex gap-1 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible">
         {ITEMS.filter((i) => can(role, i.area) && !(isStaticDemo && SERVER_ONLY.has(i.href))).map((i) => {
           const active = i.href === "/admin" ? pathname === "/admin" : pathname.startsWith(i.href);
           const badge = badges[i.href];

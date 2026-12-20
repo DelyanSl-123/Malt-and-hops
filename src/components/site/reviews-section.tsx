@@ -84,7 +84,7 @@ export function ReviewsSection({ reviews, facebookUrl, limit = 6 }: { reviews: R
           100% препоръка във Facebook
         </p>
       )}
-      <ul className="-mx-5 mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 md:mx-0 md:block md:columns-2 md:gap-5 md:overflow-visible md:px-0 lg:columns-3">
+      <ul className="relative -mx-5 mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 md:mx-0 md:block md:columns-2 md:gap-5 md:overflow-visible md:px-0 lg:columns-3">
         {reviews.slice(0, limit).map((r, i) => (
           <li key={r.id} className="w-[85%] shrink-0 snap-start sm:w-[60%] md:mb-5 md:w-auto md:break-inside-avoid">
             <Reveal delay={(i % 3) * 0.06} className="h-full">

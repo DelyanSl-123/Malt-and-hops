@@ -76,7 +76,7 @@ export function ResourceListView({
       {rows.length === 0 ? (
         <p className="rounded-2xl bg-surface p-8 text-center text-muted">Още няма записи.</p>
       ) : (
-        <div className="overflow-x-auto rounded-2xl bg-surface">
+        <div className="relative overflow-x-auto rounded-2xl bg-surface">
           <table className="w-full min-w-[720px] text-left text-sm">
             <thead>
               <tr className="border-b border-line">

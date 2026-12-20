@@ -96,11 +96,13 @@
     background: var(--bg);
     color: var(--text);
     -webkit-tap-highlight-color: transparent;
-    /* Safety net: nothing may push the page sideways on phones. Real overflow is still fixed at its source. */
+    /* Safety net: nothing may push the page sideways on phones. Real overflow is still fixed at its source.
+       Set on body too: Chrome on Android still lets the page be panned when only html clips. */
     overflow-x: clip;
   }
 
   body {
+    overflow-x: clip;
     font-family: var(--font-sans);
     font-weight: 500;
     background: var(--bg);
