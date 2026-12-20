@@ -46,7 +46,12 @@ npm run dev        # http://localhost:3000
 2. Изпълни `supabase/migrations/20261218000000_init.sql` (SQL Editor или `supabase db push`), после по желание `supabase/seed.sql` за примерно съдържание.
 3. Копирай `.env.example` в `.env.local` и попълни `NEXT_PUBLIC_SUPABASE_URL` и `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
 4. В Authentication → URL Configuration добави `<адрес на сайта>/auth/callback` като redirect URL.
-5. Първи админ: регистрирай се през сайта и в SQL Editor изпълни
+5. За тестова база: изпълни `supabase/demo-users.sql`. Създава трите демо акаунта (`admin@demo.bg`,
+   `staff@demo.bg`, `client@demo.bg`, парола `demo1234`) с правилните роли. **Не го пускай на живата база
+   на клиента** (паролата е публична в репото), или изтрий тези акаунти преди пускане.
+6. Провери връзката и правата на ролите: `npm run verify:supabase` (чете `.env.local`). Скриптът влиза с
+   всяка роля и проверява какво може и какво не може (гост, клиент, служител, админ), после чисти след себе си.
+7. Първи истински админ: регистрирай се през сайта и в SQL Editor изпълни
    ```sql
    update public.profiles set role = 'admin' where id = (select id from auth.users where email = 'твоят@имейл');
    ```
@@ -60,6 +65,7 @@ npm run dev        # http://localhost:3000
 | `npm run build` / `npm start` | Продукционен билд и стартиране |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | Проверка на типовете |
+| `npm run verify:supabase` | Проверка на реалната Supabase база: данни и права на ролите |
 | `npm test` | Unit тестове (филтри, валидация, формати, роли) |
 | `npm run test:e2e` | E2E тестове в браузър (първо `npm run build`; ползват демо режима) |
 
