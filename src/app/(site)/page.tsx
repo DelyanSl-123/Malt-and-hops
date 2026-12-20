@@ -3,7 +3,15 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Play } from "lucide-react";
-import { getBeers, getFeaturedBeers, getGallery, getKegPackages, getReviews, getSettings, getUpcomingEvents } from "@/lib/data";
+import {
+  getBeers,
+  getFeaturedBeers,
+  getGallery,
+  getKegPackages,
+  getReviews,
+  getSettings,
+  getUpcomingEvents,
+} from "@/lib/data";
 import { beersLabel, formatPrice } from "@/lib/format";
 import { LinkButton, buttonClass } from "@/components/ui/button";
 import { SectionHeading } from "@/components/ui/section-heading";
@@ -19,25 +27,29 @@ export const metadata: Metadata = { alternates: { canonical: "/" } };
 import { withBasePath } from "@/lib/base-path";
 
 export default async function HomePage() {
-  const [settings, beers, featured, events, gallery, kegs, reviews] = await Promise.all([
-    getSettings(),
-    getBeers(),
-    getFeaturedBeers(4),
-    getUpcomingEvents(),
-    getGallery(),
-    getKegPackages(),
-    getReviews(),
-  ]);
+  const [settings, beers, featured, events, gallery, kegs, reviews] =
+    await Promise.all([
+      getSettings(),
+      getBeers(),
+      getFeaturedBeers(4),
+      getUpcomingEvents(),
+      getGallery(),
+      getKegPackages(),
+      getReviews(),
+    ]);
   const onTap = beers.filter((b) => b.on_tap).length;
-  const cheapestKeg = kegs.length ? Math.min(...kegs.map((k) => k.price_eur)) : null;
+  const cheapestKeg = kegs.length
+    ? Math.min(...kegs.map((k) => k.price_eur))
+    : null;
 
   return (
     <>
       {/* Hero */}
       <section className="relative isolate min-h-[620px] overflow-hidden bg-black text-cream md:min-h-[780px]">
+        {/* Phones: a square crop at the top keeps all three glasses in view; md+: full-bleed. */}
         {settings.hero_video_url ? (
           <video
-            className="absolute inset-0 -z-10 size-full object-cover"
+            className="absolute inset-x-0 top-0 -z-10 aspect-square w-full object-cover object-[82%_center] sm:aspect-[4/3] md:inset-0 md:aspect-auto md:size-full md:object-center"
             src={withBasePath(settings.hero_video_url)}
             poster={withBasePath("/images/hero.webp")}
             autoPlay
@@ -47,14 +59,25 @@ export default async function HomePage() {
             aria-hidden
           />
         ) : (
-          <div className="absolute inset-0 -z-10 animate-kenburns">
-            <Image src="/images/hero.webp" alt="" fill priority fetchPriority="high" sizes="100vw" className="object-cover object-[78%_center] md:object-center" />
+          <div className="absolute inset-x-0 top-0 -z-10 aspect-square overflow-hidden sm:aspect-[4/3] md:inset-0 md:aspect-auto">
+            <div className="absolute inset-0 animate-kenburns">
+              <Image
+                src="/images/hero.webp"
+                alt=""
+                fill
+                priority
+                fetchPriority="high"
+                sizes="100vw"
+                className="object-cover object-[82%_center] md:object-center"
+              />
+            </div>
           </div>
         )}
-        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-black/80 via-black/45 to-black/10" />
+        <div className="absolute inset-x-0 top-0 -z-10 aspect-square bg-gradient-to-b from-black/10 via-black/20 to-black sm:aspect-[4/3] md:hidden" />
+        <div className="absolute inset-0 -z-10 hidden bg-gradient-to-r from-black/80 via-black/45 to-black/10 md:block" />
         <div className="absolute inset-x-0 bottom-0 -z-10 h-40 bg-gradient-to-t from-black/60 to-transparent" />
 
-        <div className="container-site flex min-h-[620px] flex-col justify-end pb-14 pt-24 md:min-h-[780px] md:justify-center md:pb-20">
+        <div className="container-site flex min-h-[620px] flex-col justify-end pb-14 pt-[calc(100vw-7rem)] sm:pt-[calc(75vw-7rem)] md:min-h-[780px] md:pt-24 md:justify-center md:pb-20">
           <Reveal>
             <h1 className="font-display text-[clamp(3.25rem,11vw,8.5rem)] font-black uppercase leading-[0.92] tracking-[-0.03em]">
               <span className="block">Крафт.</span>
@@ -64,13 +87,17 @@ export default async function HomePage() {
           </Reveal>
           <Reveal delay={0.15}>
             <p className="mt-6 max-w-md text-lg text-cream/85">
-              {onTap} бири на кран от независими български пивоварни. Ела за една, остани за вечерта.
+              {onTap} бири на кран от независими български пивоварни. Ела за
+              една, остани за вечерта.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <LinkButton href="/reservations" size="lg" arrow>
                 Резервирай маса
               </LinkButton>
-              <Link href="/gallery" className="group flex items-center gap-3 text-xs font-extrabold uppercase tracking-[0.1em]">
+              <Link
+                href="/gallery"
+                className="group flex items-center gap-3 text-xs font-extrabold uppercase tracking-[0.1em]"
+              >
                 <span className="grid size-14 place-items-center rounded-full bg-accent text-on-accent transition group-hover:scale-105">
                   <Play className="size-5 fill-current" aria-hidden />
                 </span>
@@ -80,7 +107,10 @@ export default async function HomePage() {
           </Reveal>
         </div>
 
-        <Reveal className="absolute bottom-16 right-14 hidden rotate-[4deg] lg:block" delay={0.3}>
+        <Reveal
+          className="absolute bottom-16 right-14 hidden rotate-[4deg] lg:block"
+          delay={0.3}
+        >
           <Link
             href="/beers"
             className="block w-64 rounded-[1.75rem] bg-accent p-3 text-forest shadow-2xl transition hover:rotate-[-2deg]"
@@ -88,7 +118,9 @@ export default async function HomePage() {
             <div className="aspect-square overflow-hidden rounded-[1.25rem] bg-black">
               <LogoVideo />
             </div>
-            <p className="pb-1 pt-3 text-center font-display text-lg font-bold">{beersLabel(onTap)} на кран</p>
+            <p className="pb-1 pt-3 text-center font-display text-lg font-bold">
+              {beersLabel(onTap)} на кран
+            </p>
           </Link>
         </Reveal>
       </section>
@@ -96,7 +128,10 @@ export default async function HomePage() {
       <StyleMarquee />
 
       {/* Top of the week */}
-      <section className="home-band container-site py-16 md:py-24" aria-labelledby="top-title">
+      <section
+        className="home-band container-site py-16 md:py-24"
+        aria-labelledby="top-title"
+      >
         <SectionHeading
           id="top-title"
           eyebrow="На кран сега"
@@ -109,7 +144,10 @@ export default async function HomePage() {
         />
         <ul className="-mx-5 mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 md:mx-0 md:grid md:grid-cols-2 md:overflow-visible md:px-0 lg:grid-cols-4">
           {featured.map((beer, i) => (
-            <li key={beer.id} className="w-[78%] shrink-0 snap-start sm:w-[45%] md:w-auto">
+            <li
+              key={beer.id}
+              className="w-[78%] shrink-0 snap-start sm:w-[45%] md:w-auto"
+            >
               <Reveal delay={i * 0.06} className="h-full">
                 <BeerCard beer={beer} />
               </Reveal>
@@ -119,7 +157,10 @@ export default async function HomePage() {
       </section>
 
       {/* Kegs for parties */}
-      <section className="home-band container-site py-16 md:py-24" aria-labelledby="kegs-title">
+      <section
+        className="home-band container-site py-16 md:py-24"
+        aria-labelledby="kegs-title"
+      >
         <Reveal>
           <div className="relative grid overflow-hidden rounded-[var(--radius-panel)] bg-surface ring-1 ring-line md:grid-cols-2">
             <div className="flex flex-col justify-center p-8 md:p-14">
@@ -128,11 +169,15 @@ export default async function HomePage() {
                 Барът идва на твоето парти
               </h2>
               <p className="mt-4 max-w-md text-lg text-muted">
-                Кег с любимата ти крафт бира, охладител с кран и CO₂. Ти каниш хората – ние носим бирата.
+                Кег с любимата ти крафт бира, охладител с кран и CO₂. Ти каниш
+                хората – ние носим бирата.
               </p>
               <div className="mt-6 flex flex-wrap gap-2">
                 {kegs.map((k) => (
-                  <span key={k.id} className="rounded-full bg-surface-2 px-4 py-2 text-sm font-bold">
+                  <span
+                    key={k.id}
+                    className="rounded-full bg-surface-2 px-4 py-2 text-sm font-bold"
+                  >
                     {k.volume_l} л · ~{k.servings} халби
                   </span>
                 ))}
@@ -143,13 +188,22 @@ export default async function HomePage() {
                 </LinkButton>
                 {cheapestKeg !== null && (
                   <p className="text-sm text-muted">
-                    от <span className="font-display text-xl font-bold text-accent-text">{formatPrice(cheapestKeg)}</span>
+                    от{" "}
+                    <span className="font-display text-xl font-bold text-accent-text">
+                      {formatPrice(cheapestKeg)}
+                    </span>
                   </p>
                 )}
               </div>
             </div>
             <div className="relative min-h-[280px]">
-              <Image src="/images/flight.webp" alt="Дегустационен сет крафт бира" fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />
+              <Image
+                src="/images/flight.webp"
+                alt="Дегустационен сет крафт бира"
+                fill
+                sizes="(min-width: 768px) 50vw, 100vw"
+                className="object-cover"
+              />
             </div>
           </div>
         </Reveal>
@@ -157,7 +211,10 @@ export default async function HomePage() {
 
       {/* Events */}
       {events.length > 0 && (
-        <section className="home-band container-site py-16 md:py-24" aria-labelledby="events-title">
+        <section
+          className="home-band container-site py-16 md:py-24"
+          aria-labelledby="events-title"
+        >
           <SectionHeading
             id="events-title"
             eyebrow="Предстои"
@@ -184,7 +241,10 @@ export default async function HomePage() {
 
       {/* Gallery preview */}
       {gallery.length > 0 && (
-        <section className="home-band container-site py-16 md:py-24" aria-labelledby="gallery-title">
+        <section
+          className="home-band container-site py-16 md:py-24"
+          aria-labelledby="gallery-title"
+        >
           <SectionHeading
             id="gallery-title"
             eyebrow="Атмосфера"
@@ -209,7 +269,9 @@ export default async function HomePage() {
                   height={[760, 600, 840, 520, 560, 700, 620, 760][i % 8]}
                   sizes="(min-width: 768px) 25vw, 50vw"
                   className="w-full object-cover transition duration-700 group-hover:scale-105"
-                  style={{ aspectRatio: `600 / ${[760, 600, 840, 520, 560, 700, 620, 760][i % 8]}` }}
+                  style={{
+                    aspectRatio: `600 / ${[760, 600, 840, 520, 560, 700, 620, 760][i % 8]}`,
+                  }}
                 />
                 {g.kind === "video" && (
                   <span className="absolute inset-0 grid place-items-center">
@@ -233,12 +295,23 @@ export default async function HomePage() {
         <Reveal>
           <div className="grid overflow-hidden rounded-[var(--radius-panel)] bg-accent text-forest md:grid-cols-[0.9fr_1.1fr]">
             <div className="relative min-h-[320px]">
-              <Image src="/images/bartender.webp" alt="Барманка подава халба бира" fill sizes="(min-width: 768px) 45vw, 100vw" className="object-cover object-top" />
+              <Image
+                src="/images/bartender.webp"
+                alt="Барманка подава халба бира"
+                fill
+                sizes="(min-width: 768px) 45vw, 100vw"
+                className="object-cover object-top"
+              />
             </div>
             <div className="flex flex-col justify-center p-8 md:p-16">
               <h2 className="display-l">Маса за петък?</h2>
-              <p className="mt-4 text-lg font-semibold">Запази за 30 секунди. Потвърждаваме до 15 минути.</p>
-              <Link href="/reservations" className={buttonClass("cream", "md", "mt-8 self-start")}>
+              <p className="mt-4 text-lg font-semibold">
+                Запази за 30 секунди. Потвърждаваме до 15 минути.
+              </p>
+              <Link
+                href="/reservations"
+                className={buttonClass("cream", "md", "mt-8 self-start")}
+              >
                 Запази маса →
               </Link>
             </div>
