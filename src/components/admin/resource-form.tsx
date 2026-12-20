@@ -105,6 +105,8 @@ export function ResourceForm({
         );
       case "datetime":
         return <input {...common} type="datetime-local" defaultValue={v[f.name]} className="field" />;
+      case "date":
+        return <input {...common} type="date" defaultValue={v[f.name]} className="field" />;
       case "image":
         return <MediaField field={f} value={v[f.name] ?? ""} error={state.errors?.[f.name]} />;
       default:

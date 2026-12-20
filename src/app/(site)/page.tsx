@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Play } from "lucide-react";
-import { getBeers, getFeaturedBeers, getGallery, getKegPackages, getSettings, getUpcomingEvents } from "@/lib/data";
+import { getBeers, getFeaturedBeers, getGallery, getKegPackages, getReviews, getSettings, getUpcomingEvents } from "@/lib/data";
 import { beersLabel, formatPrice } from "@/lib/format";
 import { LinkButton, buttonClass } from "@/components/ui/button";
 import { SectionHeading } from "@/components/ui/section-heading";
@@ -13,18 +13,20 @@ import { EventCard } from "@/components/site/event-card";
 import { StyleMarquee } from "@/components/site/marquee";
 import { LogoVideo } from "@/components/site/logo";
 import { InstagramFeed } from "@/components/site/instagram-feed";
+import { ReviewsSection } from "@/components/site/reviews-section";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 import { withBasePath } from "@/lib/base-path";
 
 export default async function HomePage() {
-  const [settings, beers, featured, events, gallery, kegs] = await Promise.all([
+  const [settings, beers, featured, events, gallery, kegs, reviews] = await Promise.all([
     getSettings(),
     getBeers(),
     getFeaturedBeers(4),
     getUpcomingEvents(),
     getGallery(),
     getKegPackages(),
+    getReviews(),
   ]);
   const onTap = beers.filter((b) => b.on_tap).length;
   const cheapestKeg = kegs.length ? Math.min(...kegs.map((k) => k.price_eur)) : null;
@@ -177,6 +179,8 @@ export default async function HomePage() {
           </ul>
         </section>
       )}
+
+      <ReviewsSection reviews={reviews} facebookUrl={settings.facebook_url} />
 
       {/* Gallery preview */}
       {gallery.length > 0 && (

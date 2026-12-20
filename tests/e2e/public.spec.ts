@@ -25,6 +25,15 @@ test("home page shows the hero and links to the menu", async ({ page }) => {
   await expect(page).toHaveURL(/\/beers/);
 });
 
+test("home page shows guest reviews with a link to all reviews on Facebook", async ({ page }) => {
+  await page.goto("/");
+  const section = page.locator("section[aria-labelledby=reviews-title]");
+  await expect(section.getByRole("heading", { name: "Какво казват гостите" })).toBeVisible();
+  await expect(section.getByText("Най-добрите, перфектно обслужване и прекрасна атмосфера.")).toBeVisible();
+  await expect(section.getByText("Невена Стоянова")).toBeVisible();
+  await expect(section.getByRole("link", { name: /Всички отзиви/ })).toHaveAttribute("href", "https://www.facebook.com/malcihmel/reviews");
+});
+
 test("beer menu filters by search and keeps filters in the URL", async ({ page }) => {
   await page.goto("/beers");
   const count = page.getByTestId("results-count");
