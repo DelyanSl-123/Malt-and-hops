@@ -46,10 +46,10 @@ export default async function HomePage() {
     <>
       {/* Hero */}
       <section className="relative isolate min-h-[620px] overflow-hidden bg-black text-cream md:min-h-[780px]">
-        {/* Phones: a square crop at the top keeps all three glasses in view; md+: full-bleed. */}
+        {/* Phones: a 4:3 crop at the top keeps the glasses and people in view; md+: full-bleed. */}
         {settings.hero_video_url ? (
           <video
-            className="absolute inset-x-0 top-0 -z-10 aspect-square w-full object-cover object-[48%_center] sm:aspect-[4/3] md:inset-0 md:aspect-auto md:size-full md:object-center"
+            className="absolute inset-x-0 top-0 -z-10 aspect-[4/3] w-full object-cover object-[48%_center] sm:aspect-[16/10] md:inset-0 md:aspect-auto md:size-full md:object-center"
             src={withBasePath(settings.hero_video_url)}
             poster={withBasePath("/images/hero-toast.webp")}
             autoPlay
@@ -59,8 +59,8 @@ export default async function HomePage() {
             aria-hidden
           />
         ) : (
-          <div className="absolute inset-x-0 top-0 -z-10 aspect-square overflow-hidden sm:aspect-[4/3] md:inset-0 md:aspect-auto">
-            <div className="absolute inset-0 animate-kenburns">
+          <div className="absolute inset-x-0 top-0 -z-10 aspect-[4/3] overflow-hidden sm:aspect-[16/10] md:inset-0 md:aspect-auto">
+            <div className="absolute inset-0 md:animate-kenburns">
               <Image
                 src="/images/hero-toast.webp"
                 alt=""
@@ -73,11 +73,11 @@ export default async function HomePage() {
             </div>
           </div>
         )}
-        <div className="absolute inset-x-0 top-0 -z-10 aspect-square bg-gradient-to-b from-black/10 via-black/20 to-black sm:aspect-[4/3] md:hidden" />
+        <div className="absolute inset-x-0 top-0 -z-10 aspect-[4/3] bg-gradient-to-b from-transparent via-black/10 to-black sm:aspect-[16/10] md:hidden" />
         <div className="absolute inset-0 -z-10 hidden bg-gradient-to-r from-black/80 via-black/45 to-black/10 md:block" />
         <div className="absolute inset-x-0 bottom-0 -z-10 h-40 bg-gradient-to-t from-black/60 to-transparent" />
 
-        <div className="container-site flex min-h-[620px] flex-col justify-end pb-14 pt-[calc(100vw-7rem)] sm:pt-[calc(75vw-7rem)] md:min-h-[780px] md:pt-24 md:justify-center md:pb-20">
+        <div className="container-site flex min-h-[620px] flex-col justify-end pb-14 pt-[calc(75vw-5rem)] sm:pt-[calc(62.5vw-5rem)] md:min-h-[780px] md:pt-24 md:justify-center md:pb-20">
           <Reveal>
             <h1 className="font-display text-[clamp(3.25rem,11vw,8.5rem)] font-black uppercase leading-[0.92] tracking-[-0.03em]">
               <span className="block">Крафт.</span>
