@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import QRCode from "qrcode";
 import { AlertTriangle, Check, Copy, Download, ShieldCheck, ShieldOff } from "lucide-react";
@@ -11,6 +11,7 @@ import {
   getSecurityStatus,
   mySecurityEvents,
   regenerateRecoveryCodes,
+  replaceTwoFactor,
   type MySecurityEvent,
   type SecurityStatus,
 } from "@/lib/actions/security";
@@ -23,7 +24,7 @@ import { CodeInput } from "./code-input";
 
 type User = Extract<SecurityStatus, { kind: "user" }>;
 type Setup = { factorId: string; secret: string; uri: string; qr: string };
-type View = { step: "status" } | { step: "setup"; setup: Setup } | { step: "codes"; codes: string[]; fresh: boolean } | { step: "regenerate" } | { step: "disable" };
+type View = { step: "status" } | { step: "setup"; setup: Setup } | { step: "codes"; codes: string[]; fresh: boolean } | { step: "regenerate" } | { step: "disable" } | { step: "replace" };
 
 function go(path: string) {
   window.location.assign(withBasePath(path));
@@ -44,6 +45,8 @@ export function SecurityPanel() {
   const [view, setView] = useState<View>({ step: "status" });
 
   const [version, setVersion] = useState(0);
+  // The new key from the "replace" step, handed to the setup step when that step finishes.
+  const newSetup = useRef<Setup | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -95,6 +98,21 @@ export function SecurityPanel() {
           submitLabel="Създай нови кодове"
           action={regenerateRecoveryCodes}
           onDone={(codes) => setView({ step: "codes", codes: codes ?? [], fresh: false })}
+          onCancel={done}
+        />
+      )}
+      {view.step === "replace" && (
+        <ConfirmWithCode
+          title="Смени телефона или ключа"
+          text="Старият ключ спира да работи и веднага настройваш нов. Потвърди с паролата и текущ код от приложението."
+          submitLabel="Продължи"
+          action={async (pw, code) => {
+            const r = await replaceTwoFactor(pw, code);
+            if (!r.ok) return r;
+            newSetup.current = r;
+            return { ok: true as const, codes: [] };
+          }}
+          onDone={() => (newSetup.current ? setView({ step: "setup", setup: newSetup.current }) : done())}
           onCancel={done}
         />
       )}
@@ -192,6 +210,9 @@ function Status({ user, onEnable, onManage }: { user: User; onEnable: (v: View) 
       <div className="mt-5 flex flex-wrap gap-3">
         <Button variant="outline" onClick={() => onManage({ step: "regenerate" })}>
           Нови резервни кодове
+        </Button>
+        <Button variant="outline" onClick={() => onManage({ step: "replace" })}>
+          Смени телефона
         </Button>
         {!user.mfaRequired && (
           <Button variant="outline" onClick={() => onManage({ step: "disable" })}>

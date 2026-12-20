@@ -180,6 +180,30 @@ export async function disableTwoFactor(password: string, code: string): Promise<
   return ok ? { ok: true } : { ok: false, message: "Кодът не е верен.", field: "code" };
 }
 
+/**
+ * New phone or a leaked key: checks the password and a current code, switches the old key off
+ * and starts a new setup at once. Allowed for staff and admins too (they keep 2FA: the new
+ * key replaces the old one, and until it is confirmed the admin panel asks them to finish it).
+ */
+export async function replaceTwoFactor(password: string, code: string): Promise<EnrollStartResult | { ok: false; message: string; field?: "code" | "password" }> {
+  const s = await getSession();
+  if (s.kind !== "signed-in" || !s.user.mfaEnabled) return { ok: false, message: "Влез отново." };
+  if (!rateLimit(`2fa-manage:${s.user.id}`, 5, 15 * 60 * 1000)) return { ok: false, message: "Твърде много опити. Изчакай малко." };
+  if (!(await checkPassword(s.user.email, s.user.id, password))) return { ok: false, message: "Паролата не е вярна.", field: "password" };
+  const err = codeError(code, false);
+  if (err) return { ok: false, message: err, field: "code" };
+  const db = await serverClient();
+  const ok = db ? await disableMfa(db, code) : demoDisableMfa(s.user.id, code);
+  if (!ok) return { ok: false, message: "Кодът не е верен.", field: "code" };
+  try {
+    const r = db ? await startEnroll(db, s.user.email) : demoStartEnroll(s.user.id);
+    return { ok: true, ...r };
+  } catch (e) {
+    console.error("[2fa] re-enroll", e);
+    return { ok: false, message: "Старият ключ е изключен. Опресни страницата и включи двуфакторния вход отново." };
+  }
+}
+
 /** Session watcher: touch = real activity. Never counts as activity when touch is false. */
 export async function sessionPing(touch: boolean): Promise<{ state: SessionState; remainingMs: number }> {
   const db = await serverClient();

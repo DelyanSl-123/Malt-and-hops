@@ -1,5 +1,6 @@
 import { test, expect, login, enableTwoFactor, forgetTwoFactor, nextCode } from "./fixtures";
 import type { Page } from "@playwright/test";
+import { currentStep, totpForStep } from "./totp";
 
 // Two-factor sign-in, session rules, audit log and AI-bot blocking (demo mode: in memory).
 
@@ -108,6 +109,45 @@ test("a new staff member must set up 2FA before the admin panel opens", async ({
   await expect(page.getByRole("button", { name: "Изключи" })).toHaveCount(0);
   await page.goto("/admin/reservations");
   await expect(page).toHaveURL(/\/admin\/reservations/);
+});
+
+test("staff can move 2FA to a new phone: the old key stops working", async ({ page }) => {
+  test.setTimeout(90_000);
+  const email = await register(page, "Rumen");
+  await login(page, "admin@demo.bg");
+  await page.goto("/admin/users");
+  await page.getByRole("combobox", { name: /Rumen/ }).selectOption("staff");
+  await expect(page.getByRole("combobox", { name: /Rumen/ })).toHaveValue("staff");
+  await passwordStep(page, email);
+  await page.waitForURL(/\/account\/security\?required=1/);
+  await enableTwoFactor(page, email);
+  const oldCode = await nextCode(page, email);
+
+  await page.getByRole("button", { name: "Смени телефона" }).click();
+  await page.locator("#confirm-password").fill(PASSWORD);
+  await page.locator("#confirm-code").fill(oldCode);
+  await page.getByRole("button", { name: "Продължи" }).click();
+  // Straight into the setup of the new key, with codes at the end.
+  const secret = (await page.getByTestId("totp-secret").textContent())!.replace(/\s/g, "");
+  forgetTwoFactor(email);
+  const first = currentStep();
+  await page.locator("#setup-code").fill(totpForStep(secret, first));
+  await page.getByRole("button", { name: "Включи", exact: true }).click();
+  await expect(page.getByTestId("recovery-codes").locator("li")).toHaveCount(10);
+  await page.getByLabel("Запазих кодовете на сигурно място").check();
+  await page.getByRole("button", { name: "Готово" }).click();
+  await expect(page.getByText("Включен", { exact: true })).toBeVisible();
+
+  // Sign in again: a code from the old key is refused, one from the new key works.
+  await passwordStep(page, email);
+  await expect(page).toHaveURL(/\/login\/2fa/);
+  await page.locator("#code").fill(oldCode);
+  await page.getByRole("button", { name: "Потвърди" }).click();
+  await expect(page.locator("#code-error")).toContainText("Кодът не е верен");
+  // Each code works once: the next 30-second step (the server allows one step either side).
+  await page.locator("#code").fill(totpForStep(secret, first + 1));
+  await page.getByRole("button", { name: "Потвърди" }).click();
+  await page.waitForURL(/\/(account|admin)/);
 });
 
 test("changing the password needs the current one", async ({ page }) => {
