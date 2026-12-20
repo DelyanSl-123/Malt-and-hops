@@ -33,6 +33,11 @@ export type DemoUser = {
   phone: string;
   role: Role;
   created_at: string;
+  /** Two-factor sign-in (demo mode only; Supabase Auth keeps these in production). */
+  totp_secret?: string | null;
+  totp_pending?: string | null;
+  totp_last_step?: number | null;
+  recovery?: { hash: string; used: boolean }[];
 };
 
 export type DemoStore = {

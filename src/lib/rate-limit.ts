@@ -18,3 +18,8 @@ export function rateLimit(key: string, limit = 5, windowMs = 10 * 60 * 1000): bo
   if (hits.size > 5000) hits.clear();
   return true;
 }
+
+/** Forget the attempts for a key (e.g. after a successful code, or when the sign-in starts over). */
+export function resetRateLimit(key: string): void {
+  hits.delete(key);
+}

@@ -1,11 +1,11 @@
 "use client";
 
-import { createContext, useContext, useEffect, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { basePath, withBasePath } from "@/lib/base-path";
 import { summarize } from "@/lib/admin/db-repo";
 import { can, isStaffRole, type Area } from "@/lib/roles";
 import { adminRepo } from "@/lib/static/admin-repo";
-import type { BrowserUser } from "@/lib/static/browser-client";
+import { browserClient, type BrowserUser } from "@/lib/static/browser-client";
 import { sofiaToday } from "@/lib/validation";
 import { AdminShellView } from "@/components/admin/views/shell";
 import { useRequiredBrowserUser } from "../use-browser-user";
@@ -45,15 +45,31 @@ function Frame({ user, children }: { user: BrowserUser; children: ReactNode }) {
 
 /**
  * Static demo version of the admin layout: guests go to the login page, clients to their
- * profile, like the server layout. The data is read in the browser; RLS protects it.
+ * profile, staff without the 2FA code to the code step or to setting up 2FA, like the
+ * server layout. The data is read in the browser; RLS protects it.
  */
 export function StaticAdminShell({ children }: { children: ReactNode }) {
   const user = useRequiredBrowserUser(currentPath());
   const staff = user && isStaffRole(user.role);
+  // The database lets staff in only with the authenticator code (aal2), like requireArea().
+  const [aal2, setAal2] = useState(false);
   useEffect(() => {
-    if (user && !staff) window.location.replace(withBasePath("/account/"));
+    if (!user) return;
+    if (!staff) return window.location.replace(withBasePath("/account/"));
+    if (user.pending) return window.location.replace(withBasePath(`/login/2fa/?next=${encodeURIComponent(currentPath())}`));
+    let alive = true;
+    browserClient()
+      ?.auth.mfa.getAuthenticatorAssuranceLevel()
+      .then(({ data }) => {
+        if (!alive) return;
+        if (data?.currentLevel === "aal2") setAal2(true);
+        else window.location.replace(withBasePath("/account/security/?required=1"));
+      });
+    return () => {
+      alive = false;
+    };
   }, [user, staff]);
-  if (!user || !staff) return <div className="grid min-h-dvh place-items-center bg-bg text-muted">Зареждаме…</div>;
+  if (!user || !staff || !aal2) return <div className="grid min-h-dvh place-items-center bg-bg text-muted">Зареждаме…</div>;
   return <Frame user={user}>{children}</Frame>;
 }
 

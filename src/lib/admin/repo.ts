@@ -6,6 +6,8 @@ import type { Role } from "../roles";
 import type { ResourceKey } from "./resources";
 import { RESOURCES } from "./resources";
 import { checkMediaFile, dbRepo, summarize, type AdminUser, type Row } from "./db-repo";
+import { demoAuditChange } from "../demo-security";
+import { getCurrentUser } from "../auth";
 
 export type { AdminUser };
 
@@ -23,6 +25,12 @@ const DEMO_KEYS: Record<ResourceKey, keyof DemoStore> = {
 
 function demoRows(key: ResourceKey): Row[] {
   return demoStore()[DEMO_KEYS[key]] as unknown as Row[];
+}
+
+/** Demo mode only: record a data change in the in-memory audit log (Supabase does it with triggers). */
+async function audit(table: string, id: string, before: Record<string, unknown> | null, after: Record<string, unknown> | null) {
+  const actor = await getCurrentUser();
+  demoAuditChange(actor?.id ?? null, table, id, before ? { ...before } : null, after ? { ...after } : null);
 }
 
 async function repo() {
@@ -58,11 +66,15 @@ export async function saveResource(key: ResourceKey, id: string | null, values: 
   if (id) {
     const row = rows.find((x) => x.id === id);
     if (!row) throw new Error("Записът не е намерен.");
+    const before = { ...row };
     Object.assign(row, values);
+    await audit(RESOURCES[key].table, id, before, row);
     return id;
   }
   const newId = demoId(key);
-  rows.push({ ...values, id: newId, created_at: new Date().toISOString() } as Row);
+  const created = { ...values, id: newId, created_at: new Date().toISOString() } as Row;
+  rows.push(created);
+  await audit(RESOURCES[key].table, newId, null, created);
   return newId;
 }
 
@@ -74,7 +86,10 @@ export async function deleteResource(key: ResourceKey, id: string): Promise<void
   }
   const rows = demoRows(key);
   const i = rows.findIndex((x) => x.id === id);
-  if (i >= 0) rows.splice(i, 1);
+  if (i >= 0) {
+    const [gone] = rows.splice(i, 1);
+    await audit(RESOURCES[key].table, id, gone, null);
+  }
 }
 
 /** Uploads a file to Supabase Storage and returns its public URL (data URL in demo mode). */
@@ -99,14 +114,20 @@ export async function setReservationStatus(id: string, status: Reservation["stat
   const r = await repo();
   if (r) return r.setReservationStatus(id, status);
   const x = demoStore().reservations.find((y) => y.id === id);
-  if (x) x.status = status;
+  if (x) {
+    const before = { ...x };
+    x.status = status;
+    await audit("reservations", id, before, x);
+  }
 }
 
 export async function deleteReservation(id: string) {
   const r = await repo();
   if (r) return r.deleteReservation(id);
   const s = demoStore();
+  const gone = s.reservations.find((x) => x.id === id);
   s.reservations = s.reservations.filter((x) => x.id !== id);
+  if (gone) await audit("reservations", id, gone, null);
 }
 
 export async function listKegRequests(): Promise<KegRequest[]> {
@@ -119,7 +140,11 @@ export async function setKegRequestStatus(id: string, status: KegRequest["status
   const r = await repo();
   if (r) return r.setKegRequestStatus(id, status);
   const x = demoStore().kegRequests.find((y) => y.id === id);
-  if (x) x.status = status;
+  if (x) {
+    const before = { ...x };
+    x.status = status;
+    await audit("keg_requests", id, before, x);
+  }
 }
 
 export async function listMessages(): Promise<ContactMessage[]> {
@@ -132,7 +157,11 @@ export async function setMessageHandled(id: string, handled: boolean) {
   const r = await repo();
   if (r) return r.setMessageHandled(id, handled);
   const m = demoStore().messages.find((x) => x.id === id);
-  if (m) m.handled = handled;
+  if (m) {
+    const before = { ...m };
+    m.handled = handled;
+    await audit("contact_messages", id, before, m);
+  }
 }
 
 // --- Users ------------------------------------------------------------------
@@ -140,7 +169,7 @@ export async function setMessageHandled(id: string, handled: boolean) {
 export async function listUsers(): Promise<AdminUser[]> {
   const r = await repo();
   if (r) return r.listUsers();
-  return demoStore().users.map(({ password: _p, ...u }) => u);
+  return demoStore().users.map(({ id, email, full_name, phone, role, created_at }) => ({ id, email, full_name, phone, role, created_at }));
 }
 
 export async function setUserRole(actorId: string, id: string, role: Role) {
@@ -148,7 +177,11 @@ export async function setUserRole(actorId: string, id: string, role: Role) {
   const r = await repo();
   if (r) return r.setUserRole(id, role);
   const u = demoStore().users.find((x) => x.id === id);
-  if (u) u.role = role;
+  if (u) {
+    const before = { role: u.role };
+    u.role = role;
+    await audit("profiles", id, before, { role });
+  }
 }
 
 // --- Settings ---------------------------------------------------------------
@@ -156,7 +189,9 @@ export async function setUserRole(actorId: string, id: string, role: Role) {
 export async function saveSettings(values: Partial<Settings>) {
   const r = await repo();
   if (r) return r.saveSettings(values);
+  const before = { ...demoStore().settings };
   Object.assign(demoStore().settings, values);
+  await audit("settings", "1", before, demoStore().settings);
 }
 
 // --- Dashboard --------------------------------------------------------------

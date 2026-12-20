@@ -151,12 +151,15 @@ export function ProfileForm({ fullName, phone }: { fullName: string; phone: stri
   );
 }
 
-export function PasswordForm({ email, name }: { email?: string; name?: string } = {}) {
+export function PasswordForm({ email, name, askCurrent = true }: { email?: string; name?: string; askCurrent?: boolean } = {}) {
   const [state, action, pending] = useActionState(changePassword, initialFormState);
   const schema = useMemo(() => newPasswordSchema({ email, name }), [email, name]);
   const live = useLiveValidation(schema, NEW_PASSWORD_FIELDS, state);
   return (
     <form action={action} {...live.formProps} className="space-y-5">
+      {askCurrent && (
+        <PasswordField id="current-password" name="current_password" label="Текуща парола" autoComplete="current-password" error={state.status === "error" ? state.errors?.current_password : undefined} />
+      )}
       <PasswordField id="new-password" name="password" label="Нова парола" autoComplete="new-password" error={live.error("password")} hints={{ email, name }} />
       <PasswordField id="new-password-confirm" name="password_confirm" label="Повтори паролата" autoComplete="new-password" error={live.error("password_confirm")} />
       <FormMessage state={state} />

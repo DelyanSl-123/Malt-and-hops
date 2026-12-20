@@ -6,6 +6,7 @@ import { getCurrentUser, safeNext } from "@/lib/auth";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { LoginForm } from "@/components/forms/auth-forms";
 import { AuthShell } from "@/components/site/auth-shell";
+import { EXPIRED_MESSAGE } from "@/lib/security/session-rules";
 
 export const metadata: Metadata = { title: "Вход", robots: { index: false } };
 
@@ -17,6 +18,11 @@ async function Login({ searchParams }: { searchParams: PageProps<"/login">["sear
   const demo = !isSupabaseConfigured;
   return (
     <>
+      {(sp.reason === "idle" || sp.reason === "absolute") && (
+        <p role="status" className="mb-5 rounded-2xl bg-accent/15 px-5 py-4 text-sm font-bold">
+          {EXPIRED_MESSAGE[sp.reason]}
+        </p>
+      )}
       {sp.error === "link" && (
         <p role="alert" className="mb-5 rounded-2xl bg-hot/15 px-5 py-4 text-sm font-bold text-hot">
           Линкът е невалиден или изтекъл. Опитай отново.

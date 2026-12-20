@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Manrope, Unbounded } from "next/font/google";
 import { siteUrl } from "@/lib/site";
 import { isStaticDemo } from "@/lib/base-path";
+import { SessionWatcher } from "@/components/security/session-watcher";
 import "./globals.css";
 
 const unbounded = Unbounded({
@@ -59,8 +60,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: bootScript }} />
+        {/* Asks AI crawlers not to train on the text and images (not a standard: robots.txt and the 403 in proxy.ts do the real work). */}
+        <meta name="robots" content="noai, noimageai" />
       </head>
-      <body className="flex min-h-dvh flex-col">{children}</body>
+      <body className="flex min-h-dvh flex-col">
+        {children}
+        <SessionWatcher />
+      </body>
     </html>
   );
 }

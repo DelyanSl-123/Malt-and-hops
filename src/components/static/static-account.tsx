@@ -5,6 +5,7 @@ import type { Reservation } from "@/lib/types";
 import { browserClient } from "@/lib/static/browser-client";
 import { sofiaToday } from "@/lib/validation";
 import { PasswordForm } from "@/components/forms/auth-forms";
+import { needsCurrentPassword } from "@/lib/actions/auth";
 import { AccountView, type AccountKegRequest } from "@/components/site/account-view";
 import { useRequiredBrowserUser } from "./use-browser-user";
 
@@ -69,5 +70,13 @@ export function StaticAccount() {
 /** Static demo version of the password page: guests go to login, the form knows the user for its rules. */
 export function StaticPasswordForm() {
   const user = useRequiredBrowserUser("/account/password/");
-  return user ? <PasswordForm email={user.email} name={user.full_name} /> : <p className="text-muted">Зареждаме…</p>;
+  const [askCurrent, setAskCurrent] = useState<boolean | null>(null);
+  useEffect(() => {
+    needsCurrentPassword().then(setAskCurrent);
+  }, []);
+  return user && askCurrent !== null ? (
+    <PasswordForm email={user.email} name={user.full_name} askCurrent={askCurrent} />
+  ) : (
+    <p className="text-muted">Зареждаме…</p>
+  );
 }
