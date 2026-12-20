@@ -33,8 +33,8 @@ jobs:
       NEXT_PUBLIC_SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
       # Public values (they end up in the browser anyway; Row Level Security protects the data).
       # Override with repository variables, or set them to empty to build on the sample data.
-      NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL || 'https://kkgpxwkskyfrfpybslur.supabase.co' }}
-      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_-x1ZazED8-aspxjdItv8rg_EBZe0tif' }}
+      NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL || 'https://lfsooybdyzshcknlafsl.supabase.co' }}
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_oEqrxpp7s1oAx7PC_AFKtw_oAfq3_9h' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
