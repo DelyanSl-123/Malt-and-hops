@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import QRCode from "qrcode";
 import { AlertTriangle, Check, Copy, Download, ShieldCheck, ShieldOff } from "lucide-react";
@@ -40,29 +40,33 @@ export function SecurityPanel() {
   const [events, setEvents] = useState<MySecurityEvent[]>([]);
   const [view, setView] = useState<View>({ step: "status" });
 
-  const load = useCallback(async () => {
-    const s = await getSecurityStatus();
-    if (s.kind === "guest") {
-      go(`/login/?next=${encodeURIComponent("/account/security/")}${s.expired ? `&reason=${s.expired}` : ""}`);
-      return;
-    }
-    if (s.pending) {
-      go(`/login/2fa/?next=${encodeURIComponent("/account/security/")}`);
-      return;
-    }
-    setUser(s);
-    mySecurityEvents().then(setEvents);
-  }, []);
+  const [version, setVersion] = useState(0);
 
   useEffect(() => {
-    load();
-  }, [load]);
+    let alive = true;
+    getSecurityStatus().then((s) => {
+      if (!alive) return;
+      if (s.kind === "guest") {
+        go(`/login/?next=${encodeURIComponent("/account/security/")}${s.expired ? `&reason=${s.expired}` : ""}`);
+        return;
+      }
+      if (s.pending) {
+        go(`/login/2fa/?next=${encodeURIComponent("/account/security/")}`);
+        return;
+      }
+      setUser(s);
+      mySecurityEvents().then((e) => alive && setEvents(e));
+    });
+    return () => {
+      alive = false;
+    };
+  }, [version]);
 
   if (!user) return <p className="text-muted">Зареждаме…</p>;
 
   const done = () => {
     setView({ step: "status" });
-    load();
+    setVersion((v) => v + 1);
   };
 
   return (
@@ -228,7 +232,7 @@ function SetupStep({ setup, onDone, onCancel }: { setup: Setup; onDone: (codes: 
         <li>Сканирай кода или въведи ключа ръчно. На телефона можеш да натиснеш „Отвори в приложението“.</li>
         <li>Въведи 6-цифрения код, който приложението показва.</li>
       </ol>
-      <div className="mt-6 flex flex-wrap items-start gap-6">
+      <div className="mt-6 grid items-start gap-6 sm:grid-cols-[220px_minmax(0,1fr)]">
         {qr ? (
           // eslint-disable-next-line @next/next/no-img-element -- a generated data URL
           <img src={qr} alt="QR код за приложението за удостоверяване" width={220} height={220} className="rounded-xl bg-white p-2" />

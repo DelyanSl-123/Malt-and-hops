@@ -21,7 +21,7 @@ import {
 } from "../demo-security";
 import { demoStore } from "../demo-store";
 import { normalizePassword } from "../password-policy";
-import { rateLimit } from "../rate-limit";
+import { rateLimit, resetRateLimit } from "../rate-limit";
 import { isStaffRole } from "../roles";
 import { MAX_CODE_ATTEMPTS, codeError } from "../security/codes";
 import type { SessionState } from "../security/session-rules";
@@ -117,6 +117,7 @@ export async function verifySecondFactor(code: string, next: string): Promise<Co
   const db = await serverClient();
 
   const restart = async () => {
+    resetRateLimit(`2fa:${user.id}`);
     if (db) {
       await logEvent(db, "auth.2fa.too_many", "blocked");
       await db.rpc("session_end");
@@ -128,11 +129,14 @@ export async function verifySecondFactor(code: string, next: string): Promise<Co
     }
     return { ok: false as const, message: "5 грешни кода. Влез отново с паролата.", restart: true };
   };
-  if (!rateLimit(`2fa:${user.id}`, MAX_CODE_ATTEMPTS, 15 * 60 * 1000)) return restart();
-
   const result = db ? await verifySignInCode(db, code) : demoVerifySignInCode((await demoToken())!, code);
   if (result === "too_many") return restart();
-  if (result === "wrong") return { ok: false, message: "Кодът не е верен. Опитай с новия код от приложението." };
+  if (result === "wrong") {
+    // Wrong codes 1-4 may try again; the 5th ends the half-finished sign-in.
+    if (!rateLimit(`2fa:${user.id}`, MAX_CODE_ATTEMPTS - 1, 15 * 60 * 1000)) return restart();
+    return { ok: false, message: "Кодът не е верен. Опитай с новия код от приложението." };
+  }
+  resetRateLimit(`2fa:${user.id}`);
   if (result === "recovered") {
     return {
       ok: true,
