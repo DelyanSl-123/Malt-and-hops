@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
-import { Menu, Phone, X } from "lucide-react";
+import { Menu, Phone, UserRound, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { NAV } from "./nav";
 import { Logo } from "./logo";
@@ -48,7 +48,7 @@ export function Header({ instagram, phone }: { instagram: string; phone: string 
         Към съдържанието
       </a>
       <div className="container-site flex h-[72px] items-center justify-between gap-4 lg:h-[88px]">
-        <Logo />
+        <Logo showName={false} markClassName="size-16 lg:size-[76px]" />
         <nav aria-label="Основна навигация" className="hidden lg:block">
           <ul className="flex items-center gap-1 xl:gap-2">
             {NAV.map((item) => (
@@ -153,7 +153,7 @@ export function Header({ instagram, phone }: { instagram: string; phone: string 
               )}
               {!isStaticDemo && (
                 <Link href="/account" className={buttonClass("outline", "lg")}>
-                  Моят профил
+                  <UserRound className="size-5" aria-hidden /> Вход / Моят профил
                 </Link>
               )}
               <a

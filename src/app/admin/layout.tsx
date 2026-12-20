@@ -31,7 +31,7 @@ async function Shell({ children }: { children: React.ReactNode }) {
       <aside className="border-b border-line bg-section-alt p-4 lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto lg:border-b-0 lg:border-r lg:p-5">
         <div className="mb-4 flex items-center justify-between gap-3 lg:mb-8">
           <Link href="/admin" className="flex items-center gap-3">
-            <LogoMark size={40} />
+            <LogoMark size={48} />
             <span className="font-display text-sm font-black uppercase leading-tight">
               Малц &amp; Хмел
               <span className="block text-[10px] tracking-[0.15em] text-accent-text">Админ</span>
