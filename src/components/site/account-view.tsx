@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarDays, Clock, LayoutDashboard, LogOut, Users } from "lucide-react";
+import { CalendarDays, Clock, LayoutDashboard, LogOut, ShieldCheck, Users } from "lucide-react";
 import { signOut } from "@/lib/actions/auth";
 import { isStaticDemo } from "@/lib/base-path";
 import { formatDateLong, guestsLabel } from "@/lib/format";
@@ -149,9 +149,14 @@ export function AccountView({
         <div className="mt-5">
           <ProfileForm fullName={user.full_name} phone={user.phone} />
         </div>
-        <Link href="/account/password" className="mt-6 inline-block text-sm font-bold text-accent-text hover:underline">
-          Смени паролата
-        </Link>
+        <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm font-bold">
+          <Link href="/account/password" className="text-accent-text hover:underline">
+            Смени паролата
+          </Link>
+          <Link href="/account/security" className="inline-flex items-center gap-1.5 text-accent-text hover:underline">
+            <ShieldCheck className="size-4" aria-hidden /> Сигурност и двуфакторен вход
+          </Link>
+        </div>
       </section>
     </>
   );
