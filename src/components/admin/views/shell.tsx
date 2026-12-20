@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ExternalLink, Home, LogOut } from "lucide-react";
+import { ExternalLink, Home, LogOut, UserRound } from "lucide-react";
 import { signOut } from "@/lib/actions/auth";
 import { ROLE_LABELS, type Role } from "@/lib/roles";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
@@ -40,6 +40,14 @@ export function AdminShellView({
             >
               <ExternalLink className="size-5" aria-hidden />
             </Link>
+            <Link
+              href="/account"
+              className="grid size-10 place-items-center rounded-full hover:bg-surface-2 lg:hidden"
+              aria-label="Моят профил"
+              title="Моят профил"
+            >
+              <UserRound className="size-5" aria-hidden />
+            </Link>
             <ThemeToggle className="grid size-10 place-items-center rounded-full hover:bg-surface-2" />
             <form action={signOut} className="lg:hidden">
               <button
@@ -66,6 +74,9 @@ export function AdminShellView({
           <p className="font-bold">{user.full_name || user.email}</p>
           <p className="text-xs text-muted">{ROLE_LABELS[user.role]}</p>
           <div className="mt-4 flex flex-col gap-2">
+            <Link href="/account" className="inline-flex items-center gap-2 text-muted hover:text-fg">
+              <UserRound className="size-4" aria-hidden /> Моят профил
+            </Link>
             <Link href="/" className="inline-flex items-center gap-2 text-muted hover:text-fg">
               <ExternalLink className="size-4" aria-hidden /> Към сайта
             </Link>
