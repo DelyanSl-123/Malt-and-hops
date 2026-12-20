@@ -42,6 +42,16 @@ npm run dev        # http://localhost:3000
 
 ## Връзка със Supabase
 
+Проектът на бара е **Malc&Hmel** (`lfsooybdyzshcknlafsl`, организацията на клиента). В него са приложени
+всички миграции от `supabase/migrations` и началното съдържание от `seed.sql`. Демо акаунтите **не** са там.
+
+```
+NEXT_PUBLIC_SUPABASE_URL=https://lfsooybdyzshcknlafsl.supabase.co
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_oEqrxpp7s1oAx7PC_AFKtw_oAfq3_9h
+```
+
+За нова база (например тестова):
+
 1. Създай проект в Supabase.
 2. Изпълни `supabase/migrations/20261218000000_init.sql` (SQL Editor или `supabase db push`), после по желание `supabase/seed.sql` за примерно съдържание.
 3. Копирай `.env.example` в `.env.local` и попълни `NEXT_PUBLIC_SUPABASE_URL` и `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
