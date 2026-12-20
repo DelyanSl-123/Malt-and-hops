@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
-import { Menu, Phone, UserRound, X } from "lucide-react";
+import { Menu, Phone, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { NAV } from "./nav";
 import { Logo } from "./logo";
@@ -150,9 +150,6 @@ export function Header({ instagram, phone }: { instagram: string; phone: string 
                   <Phone className="size-5" aria-hidden /> {phone}
                 </a>
               )}
-              <Link href="/account" className={buttonClass("outline", "lg")}>
-                <UserRound className="size-5" aria-hidden /> Вход / Моят профил
-              </Link>
               <a
                 href={`https://www.instagram.com/${instagram}/`}
                 target="_blank"
