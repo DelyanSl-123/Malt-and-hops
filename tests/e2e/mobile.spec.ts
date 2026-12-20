@@ -16,13 +16,26 @@ test("mobile beer filters open in a drawer", async ({ page }) => {
   await expect(drawer).toBeHidden();
 });
 
-test("page has no horizontal scroll", async ({ page }) => {
-  for (const path of ["/", "/beers", "/events", "/kegs", "/reservations"]) {
-    await page.goto(path);
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-    expect(overflow, path).toBeLessThanOrEqual(0);
-  }
-});
+const NARROW_PAGES = [
+  "/", "/beers", "/breweries", "/events", "/gallery", "/kegs", "/reservations",
+  "/contact", "/about", "/login", "/register", "/privacy", "/cookies",
+];
+
+for (const width of [320, 360, 412]) {
+  test(`page has no horizontal scroll at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    for (const path of NARROW_PAGES) {
+      await page.goto(path);
+      await page.waitForLoadState("networkidle");
+      // html has overflow-x: clip as a safety net; switch it off so real overflow still fails here.
+      const overflow = await page.evaluate(() => {
+        document.documentElement.style.overflowX = "visible";
+        return document.documentElement.scrollWidth - document.documentElement.clientWidth;
+      });
+      expect(overflow, path).toBeLessThanOrEqual(0);
+    }
+  });
+}
 
 test("profile icon goes straight to login, not through the menu", async ({ page }) => {
   await page.goto("/");

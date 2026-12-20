@@ -54,7 +54,7 @@ export async function Footer() {
               ))}
             </ul>
           </nav>
-          <div>
+          <div className="min-w-0">
             <h2 className="label text-accent-text">Посети ни</h2>
             <address className="mt-4 space-y-2.5 text-[15px] not-italic">
               <p>
@@ -68,7 +68,7 @@ export async function Footer() {
                 </a>
               </p>
               <p>
-                <a href={`mailto:${s.email}`} className="hover:text-accent-text">
+                <a href={`mailto:${s.email}`} className="[overflow-wrap:anywhere] hover:text-accent-text">
                   {s.email}
                 </a>
               </p>

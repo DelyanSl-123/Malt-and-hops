@@ -46,9 +46,9 @@ export default async function AboutPage() {
 
         <p className="mt-12 max-w-3xl text-xl leading-relaxed text-muted">{s.about}</p>
 
-        <div className="mt-12 grid gap-4 md:grid-cols-[1.13fr_1fr]">
+        <div className="mt-12 grid grid-cols-1 gap-4 md:grid-cols-[1.13fr_1fr]">
           <Reveal className="flex flex-col items-center justify-center rounded-[var(--radius-panel)] bg-accent p-8 text-center text-forest md:p-12">
-            <div className="aspect-square w-56 overflow-hidden rounded-2xl bg-black md:w-72">
+            <div className="aspect-square w-full max-w-56 overflow-hidden rounded-2xl bg-black md:max-w-72">
               <LogoVideo />
             </div>
             <p className="mt-6 font-display text-2xl font-black uppercase leading-tight md:text-[2rem]">

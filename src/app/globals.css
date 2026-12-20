@@ -96,6 +96,8 @@
     background: var(--bg);
     color: var(--text);
     -webkit-tap-highlight-color: transparent;
+    /* Safety net: nothing may push the page sideways on phones. Real overflow is still fixed at its source. */
+    overflow-x: clip;
   }
 
   body {
@@ -130,7 +132,8 @@
     text-transform: uppercase;
     letter-spacing: -0.02em;
     line-height: 0.95;
-    font-size: clamp(3rem, 9vw, 6rem);
+    font-size: clamp(1.75rem, 8.5vw, 6rem);
+    overflow-wrap: anywhere;
   }
 
   .display-l {
@@ -139,7 +142,8 @@
     text-transform: uppercase;
     letter-spacing: -0.015em;
     line-height: 1;
-    font-size: clamp(2.25rem, 5vw, 3.5rem);
+    font-size: clamp(1.625rem, 4vw + 0.75rem, 3.5rem);
+    overflow-wrap: anywhere;
   }
 
   .heading {
