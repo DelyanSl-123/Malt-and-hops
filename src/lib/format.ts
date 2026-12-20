@@ -56,6 +56,11 @@ export function formatDateLong(dateOrIso: string): string {
   return new Intl.DateTimeFormat("bg-BG", { timeZone: TZ, day: "numeric", month: "long", year: "numeric" }).format(d);
 }
 
+/** "2024-12-29" -> "декември 2024 г." */
+export function formatMonthYear(date: string): string {
+  return new Intl.DateTimeFormat("bg-BG", { timeZone: TZ, month: "long", year: "numeric" }).format(new Date(`${date}T12:00:00Z`));
+}
+
 export function formatDateTime(iso: string): string {
   return new Intl.DateTimeFormat("bg-BG", {
     timeZone: TZ,

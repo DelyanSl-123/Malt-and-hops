@@ -6,7 +6,7 @@ import { canDelete } from "@/lib/roles";
 import { RESOURCES, isResourceKey, type Column } from "@/lib/admin/resources";
 import { listResource } from "@/lib/admin/repo";
 import { deleteResourceAction } from "@/lib/actions/admin";
-import { formatDateTime, formatPrice } from "@/lib/format";
+import { formatDateLong, formatDateTime, formatPrice } from "@/lib/format";
 import { AdminPageHeader, Notice } from "@/components/admin/page-header";
 import { DeleteButton } from "@/components/admin/delete-button";
 import { buttonClass } from "@/components/ui/button";
@@ -30,8 +30,12 @@ function Cell({ col, row, breweries }: { col: Column; row: Record<string, unknow
       return <>{formatPrice(Number(v))}</>;
     case "datetime":
       return <>{v ? formatDateTime(String(v)) : "—"}</>;
+    case "date":
+      return <>{v ? formatDateLong(String(v)) : "—"}</>;
     case "brewery":
       return <>{breweries.get(String(v)) ?? "—"}</>;
+    case "text":
+      return <span className="line-clamp-2 max-w-md whitespace-pre-line">{v == null || v === "" ? "—" : String(v)}</span>;
     default:
       return <>{v == null || v === "" ? "—" : String(v)}</>;
   }

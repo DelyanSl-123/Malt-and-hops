@@ -13,6 +13,7 @@ const DEMO_KEYS: Record<ResourceKey, keyof DemoStore> = {
   breweries: "breweries",
   events: "events",
   gallery: "gallery",
+  reviews: "reviews",
   "keg-packages": "kegPackages",
 };
 

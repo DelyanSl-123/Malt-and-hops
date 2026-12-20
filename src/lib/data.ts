@@ -11,6 +11,7 @@ import type {
   GalleryItem,
   InstagramPost,
   KegPackage,
+  Review,
   Settings,
 } from "./types";
 
@@ -23,6 +24,7 @@ export const TAGS = {
   kegs: "kegs",
   gallery: "gallery",
   instagram: "instagram",
+  reviews: "reviews",
 } as const;
 
 function logError(scope: string, error: unknown) {
@@ -139,6 +141,19 @@ export async function getGallery(): Promise<GalleryItem[]> {
   const { data, error } = await db.from("gallery_items").select("*").eq("published", true).order("sort");
   if (error) logError("gallery", error);
   return (data as GalleryItem[]) ?? [];
+}
+
+/** Published guest reviews in the order staff set, newest first within the same order. */
+export async function getReviews(): Promise<Review[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag(TAGS.reviews);
+  const db = publicClient();
+  const byOrder = (a: Review, b: Review) => a.sort - b.sort || (b.review_date ?? "").localeCompare(a.review_date ?? "");
+  if (!db) return demoStore().reviews.filter((r) => r.published).sort(byOrder);
+  const { data, error } = await db.from("reviews").select("*").eq("published", true).order("sort").order("review_date", { ascending: false }).limit(60);
+  if (error) logError("reviews", error);
+  return ((data as Review[]) ?? []).map((r) => ({ ...r, tags: r.tags ?? [] }));
 }
 
 /**

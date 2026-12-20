@@ -1,7 +1,7 @@
 import { TAGS_LIST } from "./tags";
 import type { Area } from "../roles";
 
-export type FieldType = "text" | "textarea" | "number" | "boolean" | "select" | "tags" | "image" | "datetime" | "slug" | "brewery";
+export type FieldType = "text" | "textarea" | "number" | "boolean" | "select" | "tags" | "image" | "datetime" | "date" | "slug" | "brewery";
 
 export type Field = {
   name: string;
@@ -20,7 +20,7 @@ export type Field = {
   wide?: boolean;
 };
 
-export type Column = { name: string; label: string; kind?: "image" | "bool" | "price" | "datetime" | "brewery" | "text" };
+export type Column = { name: string; label: string; kind?: "image" | "bool" | "price" | "datetime" | "date" | "brewery" | "text" };
 
 export type ResourceConfig = {
   key: ResourceKey;
@@ -34,7 +34,7 @@ export type ResourceConfig = {
   order: { column: string; ascending: boolean }[];
 };
 
-export type ResourceKey = "beers" | "breweries" | "events" | "gallery" | "keg-packages";
+export type ResourceKey = "beers" | "breweries" | "events" | "gallery" | "reviews" | "keg-packages";
 
 const image: Field = { name: "image_url", label: "Снимка", type: "image", required: true, wide: true, help: "Качи файл (JPG, PNG, WebP до 10 MB) или въведи път към вече качена снимка." };
 const sort: Field = { name: "sort", label: "Подредба", type: "number", min: 0, max: 9999, step: 1, help: "По-малкото число е по-напред." };
@@ -170,6 +170,41 @@ export const RESOURCES: Record<ResourceKey, ResourceConfig> = {
       { name: "alt", label: "Описание (за незрящи и Google)", type: "text", required: true, maxLength: 140, wide: true },
       { name: "published", label: "Публикувано", type: "boolean" },
       sort,
+    ],
+  },
+  reviews: {
+    key: "reviews",
+    table: "reviews",
+    area: "reviews",
+    title: "Отзиви",
+    singular: "отзив",
+    tags: ["reviews"],
+    order: [{ column: "sort", ascending: true }, { column: "review_date", ascending: false }],
+    columns: [
+      { name: "author", label: "Автор" },
+      { name: "body", label: "Текст", kind: "text" },
+      { name: "source", label: "Източник" },
+      { name: "review_date", label: "Дата", kind: "date" },
+      { name: "published", label: "Публикуван", kind: "bool" },
+    ],
+    fields: [
+      { name: "author", label: "Име на госта", type: "text", required: true, maxLength: 80 },
+      {
+        name: "source",
+        label: "Източник",
+        type: "select",
+        required: true,
+        options: [
+          { value: "facebook", label: "Facebook" },
+          { value: "google", label: "Google" },
+          { value: "other", label: "Друг" },
+        ],
+      },
+      { name: "body", label: "Текст на отзива", type: "textarea", required: true, maxLength: 1000, wide: true, help: "Копирай текста дословно, без редакции." },
+      { name: "tags", label: "Акценти", type: "tags", wide: true, help: "По желание, разделени със запетая: Live music, Craft beer" },
+      { name: "review_date", label: "Дата на отзива", type: "date" },
+      sort,
+      { name: "published", label: "Показва се на сайта", type: "boolean" },
     ],
   },
   "keg-packages": {

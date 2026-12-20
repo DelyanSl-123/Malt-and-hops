@@ -105,6 +105,21 @@ export type GalleryItem = {
   published: boolean;
 };
 
+export type ReviewSource = "facebook" | "google" | "other";
+
+export type Review = {
+  id: string;
+  author: string;
+  body: string;
+  /** Short highlights the guest picked on Facebook, e.g. "Live music". */
+  tags: string[];
+  source: ReviewSource;
+  /** YYYY-MM-DD */
+  review_date: string | null;
+  published: boolean;
+  sort: number;
+};
+
 export type ContactMessage = {
   id: string;
   email: string;

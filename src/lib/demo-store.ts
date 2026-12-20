@@ -9,6 +9,7 @@ import {
   seedKegRequests,
   seedMessages,
   seedReservations,
+  seedReviews,
   seedSettings,
 } from "./seed";
 import type {
@@ -20,6 +21,7 @@ import type {
   KegPackage,
   KegRequest,
   Reservation,
+  Review,
   Settings,
 } from "./types";
 
@@ -40,6 +42,7 @@ export type DemoStore = {
   events: BarEvent[];
   kegPackages: KegPackage[];
   gallery: GalleryItem[];
+  reviews: Review[];
   reservations: (Reservation & { user_id: string | null })[];
   kegRequests: (KegRequest & { user_id: string | null })[];
   messages: ContactMessage[];
@@ -59,6 +62,7 @@ function createStore(): DemoStore {
     events: seedEvents(now),
     kegPackages: structuredClone(seedKegPackages),
     gallery: structuredClone(seedGallery),
+    reviews: structuredClone(seedReviews),
     reservations: seedReservations(now).map((r, i) => ({ ...r, user_id: i === 0 ? "u-client" : null })),
     kegRequests: seedKegRequests(now).map((k) => ({ ...k, user_id: "u-client" })),
     messages: structuredClone(seedMessages),

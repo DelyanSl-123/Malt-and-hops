@@ -49,6 +49,24 @@ test("staff works with reservations but cannot open admin-only sections", async 
   }
 });
 
+test("staff can edit and hide a review, and the home page follows", async ({ page }) => {
+  await login(page, "staff@demo.bg");
+  await adminNav(page).getByRole("link", { name: /Отзиви/ }).click();
+  await expect(page).toHaveURL(/\/admin\/reviews$/);
+  await page.goto("/admin/reviews/rv-1");
+  await page.getByLabel("Показва се на сайта").uncheck();
+  await page.getByRole("button", { name: "Запази промените" }).click();
+  await expect(page).toHaveURL(/\/admin\/reviews\?saved=1/);
+  await page.goto("/");
+  await expect(page.getByText("Невена Стоянова")).toHaveCount(0);
+
+  // publish it again so other tests see the seed data
+  await page.goto("/admin/reviews/rv-1");
+  await page.getByLabel("Показва се на сайта").check();
+  await page.getByRole("button", { name: "Запази промените" }).click();
+  await expect(page).toHaveURL(/saved=1/);
+});
+
 test("client gets a profile with own bookings and no admin access", async ({ page }) => {
   await login(page, "client@demo.bg");
   await expect(page).toHaveURL(/\/account$/);

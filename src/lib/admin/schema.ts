@@ -92,6 +92,10 @@ function fieldSchema(f: Field): z.ZodType {
         .string()
         .regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/, req("Избери дата и час."))
         .transform(sofiaLocalToIso);
+    case "date": {
+      const s = z.string().trim().refine((v) => v === "" || /^\d{4}-\d{2}-\d{2}$/.test(v), "Избери дата.");
+      return f.required ? s.refine((v) => v !== "", req("Избери дата.")) : s.transform((v) => (v === "" ? null : v));
+    }
     case "image": {
       const s = z.string().trim().max(3_000_000).refine((v) => v === "" || isAllowedMediaUrl(v), "Невалиден файл или адрес.");
       return f.required ? s.refine((v) => v !== "", req("Добави файл.")) : s.transform((v) => (v === "" ? null : v));

@@ -16,6 +16,7 @@ const DEFAULTS: Record<string, string> = {
   sort: "0",
   kind: "photo",
   category: "bar",
+  source: "facebook",
 };
 
 export default async function ResourceEditPage({ params }: PageProps<"/admin/[resource]/[id]">) {
@@ -39,7 +40,7 @@ export default async function ResourceEditPage({ params }: PageProps<"/admin/[re
     else if (f.type === "datetime") initial[f.name] = v ? isoToSofiaLocal(String(v)) : "";
     else initial[f.name] = v == null ? "" : String(v);
   }
-  const title = isNew ? `Нов запис: ${cfg.singular}` : String(row?.name ?? row?.title ?? row?.alt ?? cfg.singular);
+  const title = isNew ? `Нов запис: ${cfg.singular}` : String(row?.name ?? row?.title ?? row?.author ?? row?.alt ?? cfg.singular);
 
   return (
     <>

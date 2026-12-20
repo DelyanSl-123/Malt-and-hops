@@ -15,6 +15,7 @@ export const AREAS = {
   beers: ["admin", "staff"],
   events: ["admin", "staff"],
   gallery: ["admin", "staff"],
+  reviews: ["admin", "staff"],
   breweries: ["admin"],
   kegPackages: ["admin"],
   settings: ["admin"],

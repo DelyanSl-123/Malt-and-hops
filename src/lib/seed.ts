@@ -11,6 +11,7 @@ import type {
   KegPackage,
   KegRequest,
   Reservation,
+  Review,
   Settings,
 } from "./types";
 
@@ -419,3 +420,41 @@ export function seedKegRequests(today: Date): KegRequest[] {
 }
 
 export const seedMessages: ContactMessage[] = [];
+
+/** The bar's real Facebook recommendations (text verbatim). Mirrored by supabase/migrations/20261220200000_reviews.sql. */
+const fb = (id: string, author: string, body: string, review_date: string, sort: number, tags: string[] = []): Review => ({
+  id: `rv-${id}`,
+  author,
+  body,
+  tags,
+  source: "facebook",
+  review_date,
+  published: true,
+  sort,
+});
+
+export const seedReviews: Review[] = [
+  fb("1", "Невена Стоянова", "Най-добрите, перфектно обслужване и прекрасна атмосфера.", "2026-12-15", 10, ["Friendly bartenders", "Live music", "Free Wi-Fi", "Craft beer"]),
+  fb("2", "Vladislav Kostov", "дочакахме!!! Успех на новата локация! нямам търпение!", "2026-12-15", 20),
+  fb(
+    "3",
+    "Simona Kirova",
+    "Това е най-якото заведение,където съм била в последно време!\nАко искате да избягате от чалгата,която ни заобикаля-там е мястото.\nПерсонал,обслужване,обстановка,бира,всичко е 10 от 10!",
+    "2024-12-29",
+    30,
+  ),
+  fb("4", "Emil Pavlov", "за хората които ценят крафт бирата", "2024-10-26", 40),
+  fb("5", "Galina Stoichkova", "Много приятно  място с хубава бира,музика  и  много приветлив персонал!", "2024-10-11", 50),
+  fb("6", "Lyubomir Bv", "Готино място, пълно с готини хора 😎", "2024-05-23", 60),
+  fb("7", "Мирена Калинова", "Уникална обстановка и среща с добри приятели", "2023-02-12", 70),
+  fb("8", "Hari Agopyan", "Уникално местенце с хубава крафт бира и един голям Дечко зад бара 😍🤣", "2022-09-03", 80),
+  fb(
+    "9",
+    "Diyan Dzhambazov",
+    "Nice location with a large selection of craft beers and interesting people to talk to.",
+    "2022-07-21",
+    90,
+    ["Great selection", "Organic products", "Convenient location"],
+  ),
+  fb("10", "Димитър Венелинов", "Beer beer beer beer beer beer", "2021-07-31", 100),
+];
