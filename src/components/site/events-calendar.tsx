@@ -97,7 +97,6 @@ export function EventsCalendar({ events }: { events: BarEvent[] }) {
                   disabled={!has}
                   onClick={() => setSelected(d)}
                   aria-pressed={isSelected}
-                  aria-label={`${date.getUTCDate()} ${MONTHS[date.getUTCMonth()]}${has ? `: ${byDay.get(d)!.map((e) => e.title).join(", ")}` : ", няма събития"}`}
                   className={cn(
                     "flex h-[78px] w-full flex-col items-center justify-center rounded-2xl transition",
                     isSelected ? "bg-accent text-on-accent" : "bg-surface text-fg",
@@ -107,7 +106,11 @@ export function EventsCalendar({ events }: { events: BarEvent[] }) {
                 >
                   <span className="text-[11px] font-extrabold tracking-[0.1em]">{WEEKDAYS[date.getUTCDay()]}</span>
                   <span className="font-display text-xl font-black">{date.getUTCDate()}</span>
-                  <span className={cn("mt-0.5 size-1.5 rounded-full", has ? (isSelected ? "bg-on-accent" : "bg-accent") : "bg-transparent")} />
+                  <span className={cn("mt-0.5 size-1.5 rounded-full", has ? (isSelected ? "bg-on-accent" : "bg-accent") : "bg-transparent")} aria-hidden />
+                  {/* The accessible name starts with the visible text ("НД 20"), as WCAG 2.5.3 asks. */}
+                  <span className="sr-only">
+                    {` ${MONTHS[date.getUTCMonth()]}${has ? `: ${byDay.get(d)!.map((e) => e.title).join(", ")}` : ", няма събития"}`}
+                  </span>
                 </button>
               </li>
             );

@@ -1,7 +1,7 @@
 // Turns the working tree into the static GitHub Pages demo. Run only on a throwaway
 // checkout (the Pages workflow does it on the CI runner): it DELETES the server-only
 // parts of the app, which a static export cannot contain:
-//   - admin panel, auth callback, proxy
+//   - admin panel, auth callback, proxy, /api/health
 //   - robots.txt and sitemap.xml (generated per request; the demo is noindex anyway)
 //   - the "use cache" directives in src/lib/data.ts: static export does not support
 //     Cache Components yet (next.config.ts turns them off), and the data is read
@@ -26,6 +26,7 @@ const serverOnly = [
   "src/proxy.ts",
   "src/app/robots.ts",
   "src/app/sitemap.ts",
+  "src/app/api",
 ];
 
 for (const path of serverOnly) {

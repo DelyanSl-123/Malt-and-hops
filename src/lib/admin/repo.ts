@@ -112,7 +112,8 @@ export async function uploadMedia(folder: string, file: File): Promise<string> {
     const b64 = Buffer.from(await file.arrayBuffer()).toString("base64");
     return `data:${file.type};base64,${b64}`;
   }
-  const ext = file.name.split(".").pop()?.toLowerCase().replace(/[^a-z0-9]/g, "") || "bin";
+  // Extension from the checked MIME type, not from the client's file name.
+  const ext = file.type === "image/jpeg" ? "jpg" : file.type.split("/")[1];
   const path = `${folder}/${crypto.randomUUID()}.${ext}`;
   const { error } = await db.storage.from(MEDIA_BUCKET).upload(path, file, { contentType: file.type, cacheControl: "31536000" });
   if (error) fail("upload", error as { message: string });

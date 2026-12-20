@@ -84,6 +84,9 @@ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_oEqrxpp7s1oAx7PC_AFKtw_oAfq3
 Хостингът е по избор на клиента. Сайтът е стандартно Next.js приложение и върви на всеки хостинг с
 Node.js 22+ (или Vercel, Netlify и др.). Нужни са само променливите от `.env.example`.
 
+За мониторинг на работоспособността: `GET /api/health` връща 200 (`{"status":"ok"}`), когато сайтът и
+базата отговарят, и 503, когато базата не отговаря.
+
 ## Демо в GitHub Pages
 
 `.github/workflows/pages.yml` публикува статично демо на публичната част на сайта в
