@@ -1,11 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { useActionState, useMemo, useState } from "react";
 import { changePassword, requestPasswordReset, signIn, signUp, updateProfile } from "@/lib/actions/auth";
+import { NAME_MAX, REGISTER_FIELDS, newPasswordSchema, registerSchema } from "@/lib/auth-schemas";
 import { initialFormState } from "@/lib/form-state";
 import { Button } from "../ui/button";
-import { FieldError, FormMessage, Label, SuccessPanel, errorProps } from "./fields";
+import { FieldError, FormMessage, Honeypot, Label, SuccessPanel, errorProps } from "./fields";
+import { PasswordField } from "./password-field";
+import { Turnstile } from "./turnstile";
+import { useLiveValidation } from "./use-live-validation";
+
+const NEW_PASSWORD_FIELDS = ["password", "password_confirm"] as const;
 
 export function LoginForm({ next, demo }: { next: string; demo: boolean }) {
   const [state, action, pending] = useActionState(signIn, initialFormState);
@@ -38,35 +44,49 @@ export function LoginForm({ next, demo }: { next: string; demo: boolean }) {
   );
 }
 
+/** aria props that tie an input to its error message. */
+function invalid(name: string, message?: string) {
+  return message ? { "aria-invalid": true as const, "aria-describedby": `${name}-error` } : {};
+}
+
 export function RegisterForm() {
   const [state, action, pending] = useActionState(signUp, initialFormState);
+  const live = useLiveValidation(registerSchema, REGISTER_FIELDS, state);
+  const [who, setWho] = useState<{ email?: string; name?: string }>({});
   const v = state.values ?? {};
   if (state.status === "success") return <SuccessPanel title="Почти готово!" message={state.message} />;
+  const err = live.error;
   return (
-    <form action={action} noValidate className="space-y-5">
+    <form
+      action={action}
+      {...live.formProps}
+      onInput={(e) => {
+        const f = new FormData(e.currentTarget);
+        setWho({ email: String(f.get("email") ?? ""), name: String(f.get("full_name") ?? "") });
+      }}
+      className="relative space-y-5"
+    >
+      <Honeypot />
       <div>
         <Label htmlFor="full_name">Име и фамилия</Label>
-        <input id="full_name" name="full_name" autoComplete="name" required defaultValue={v.full_name} className="field" {...errorProps(state, "full_name")} />
-        <FieldError id="full_name-error" message={state.errors?.full_name} />
+        <input id="full_name" name="full_name" autoComplete="name" required maxLength={NAME_MAX} defaultValue={v.full_name} className="field" {...invalid("full_name", err("full_name"))} />
+        <FieldError id="full_name-error" message={err("full_name")} />
       </div>
       <div>
         <Label htmlFor="phone">Телефон</Label>
-        <input id="phone" name="phone" type="tel" autoComplete="tel" required defaultValue={v.phone} placeholder="+359 88 123 4567" className="field" {...errorProps(state, "phone")} />
-        <FieldError id="phone-error" message={state.errors?.phone} />
+        <input id="phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" required maxLength={20} defaultValue={v.phone} placeholder="0888 123 456" className="field" {...invalid("phone", err("phone"))} />
+        <FieldError id="phone-error" message={err("phone")} />
       </div>
       <div>
         <Label htmlFor="email">Имейл</Label>
-        <input id="email" name="email" type="email" autoComplete="email" required defaultValue={v.email} className="field" {...errorProps(state, "email")} />
-        <FieldError id="email-error" message={state.errors?.email} />
+        <input id="email" name="email" type="email" inputMode="email" autoComplete="email" required maxLength={254} spellCheck={false} autoCapitalize="off" defaultValue={v.email} className="field" {...invalid("email", err("email"))} />
+        <FieldError id="email-error" message={err("email")} />
       </div>
-      <div>
-        <Label htmlFor="password">Парола (поне 8 знака)</Label>
-        <input id="password" name="password" type="password" autoComplete="new-password" required minLength={8} className="field" {...errorProps(state, "password")} />
-        <FieldError id="password-error" message={state.errors?.password} />
-      </div>
+      <PasswordField id="password" name="password" label="Парола" autoComplete="new-password" error={err("password")} hints={who} />
+      <PasswordField id="password_confirm" name="password_confirm" label="Повтори паролата" autoComplete="new-password" error={err("password_confirm")} />
       <div>
         <label className="flex cursor-pointer items-start gap-3 text-[15px]">
-          <input type="checkbox" name="adult" defaultChecked={v.adult === "on"} className="mt-0.5 size-5 shrink-0 accent-[var(--accent)]" {...errorProps(state, "adult")} />
+          <input type="checkbox" name="adult" required defaultChecked={v.adult === "on"} className="mt-0.5 size-5 shrink-0 accent-[var(--accent)]" {...invalid("adult", err("adult"))} />
           <span>
             Над 18 години съм и приемам{" "}
             <Link href="/privacy" className="underline">
@@ -75,8 +95,9 @@ export function RegisterForm() {
             .
           </span>
         </label>
-        <FieldError id="adult-error" message={state.errors?.adult} />
+        <FieldError id="adult-error" message={err("adult")} />
       </div>
+      <Turnstile action="register" resetKey={state} />
       <FormMessage state={state} />
       <Button type="submit" size="lg" className="w-full" disabled={pending}>
         {pending ? "Създаваме профила…" : "Създай профил"}
@@ -130,15 +151,14 @@ export function ProfileForm({ fullName, phone }: { fullName: string; phone: stri
   );
 }
 
-export function PasswordForm() {
+export function PasswordForm({ email, name }: { email?: string; name?: string } = {}) {
   const [state, action, pending] = useActionState(changePassword, initialFormState);
+  const schema = useMemo(() => newPasswordSchema({ email, name }), [email, name]);
+  const live = useLiveValidation(schema, NEW_PASSWORD_FIELDS, state);
   return (
-    <form action={action} noValidate className="space-y-5">
-      <div>
-        <Label htmlFor="new-password">Нова парола</Label>
-        <input id="new-password" name="password" type="password" autoComplete="new-password" minLength={8} className="field" {...errorProps(state, "password")} />
-        <FieldError id="password-error" message={state.errors?.password} />
-      </div>
+    <form action={action} {...live.formProps} className="space-y-5">
+      <PasswordField id="new-password" name="password" label="Нова парола" autoComplete="new-password" error={live.error("password")} hints={{ email, name }} />
+      <PasswordField id="new-password-confirm" name="password_confirm" label="Повтори паролата" autoComplete="new-password" error={live.error("password_confirm")} />
       <FormMessage state={state} />
       <div className="flex items-center gap-4">
         <Button type="submit" disabled={pending}>

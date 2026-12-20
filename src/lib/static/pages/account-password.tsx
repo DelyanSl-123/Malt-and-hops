@@ -2,8 +2,7 @@
 // scripts/prepare-static-export.mjs). The reset link from the e-mail signs the visitor in here.
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PasswordForm } from "@/components/forms/auth-forms";
-import { StaticPasswordGuard } from "@/components/static/static-account";
+import { StaticPasswordForm } from "@/components/static/static-account";
 
 export const metadata: Metadata = { title: "Смяна на парола", robots: { index: false } };
 
@@ -15,9 +14,7 @@ export default function PasswordPage() {
       </Link>
       <h1 className="display-l mt-4">Нова парола</h1>
       <div className="mt-8">
-        <StaticPasswordGuard>
-          <PasswordForm />
-        </StaticPasswordGuard>
+        <StaticPasswordForm />
       </div>
     </div>
   );

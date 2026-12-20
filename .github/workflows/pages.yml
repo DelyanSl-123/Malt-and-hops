@@ -35,6 +35,9 @@ jobs:
       # Override with repository variables, or set them to empty to build on the sample data.
       NEXT_PUBLIC_SUPABASE_URL: ${{ vars.NEXT_PUBLIC_SUPABASE_URL || 'https://lfsooybdyzshcknlafsl.supabase.co' }}
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_oEqrxpp7s1oAx7PC_AFKtw_oAfq3_9h' }}
+      # Optional bot check on registration (public site key). Set the repository variable only after
+      # CAPTCHA protection is switched on in Supabase with the matching secret key.
+      NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.NEXT_PUBLIC_TURNSTILE_SITE_KEY }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
