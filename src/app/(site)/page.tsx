@@ -39,7 +39,7 @@ export default async function HomePage() {
           <video
             className="absolute inset-0 -z-10 size-full object-cover"
             src={withBasePath(settings.hero_video_url)}
-            poster={withBasePath("/images/friends.webp")}
+            poster={withBasePath("/images/hero.webp")}
             autoPlay
             muted
             loop
@@ -48,7 +48,7 @@ export default async function HomePage() {
           />
         ) : (
           <div className="absolute inset-0 -z-10 animate-kenburns">
-            <Image src="/images/friends.webp" alt="" fill priority fetchPriority="high" sizes="100vw" className="object-cover object-[72%_center] md:object-center" />
+            <Image src="/images/hero.webp" alt="" fill priority fetchPriority="high" sizes="100vw" className="object-cover object-[78%_center] md:object-center" />
           </div>
         )}
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-black/80 via-black/45 to-black/10" />
