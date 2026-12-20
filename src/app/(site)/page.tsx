@@ -94,7 +94,7 @@ export default async function HomePage() {
       <StyleMarquee />
 
       {/* Top of the week */}
-      <section className="container-site py-16 md:py-24" aria-labelledby="top-title">
+      <section className="home-band container-site py-16 md:py-24" aria-labelledby="top-title">
         <SectionHeading
           id="top-title"
           eyebrow="На кран сега"
@@ -117,9 +117,9 @@ export default async function HomePage() {
       </section>
 
       {/* Kegs for parties */}
-      <section className="container-site pb-16 md:pb-24" aria-labelledby="kegs-title">
+      <section className="home-band container-site py-16 md:py-24" aria-labelledby="kegs-title">
         <Reveal>
-          <div className="relative grid overflow-hidden rounded-[var(--radius-panel)] bg-surface md:grid-cols-2">
+          <div className="relative grid overflow-hidden rounded-[var(--radius-panel)] bg-surface ring-1 ring-line md:grid-cols-2">
             <div className="flex flex-col justify-center p-8 md:p-14">
               <p className="eyebrow">Ново · Кегове под наем</p>
               <h2 id="kegs-title" className="display-l mt-3">
@@ -155,7 +155,7 @@ export default async function HomePage() {
 
       {/* Events */}
       {events.length > 0 && (
-        <section className="container-site pb-16 md:pb-24" aria-labelledby="events-title">
+        <section className="home-band container-site py-16 md:py-24" aria-labelledby="events-title">
           <SectionHeading
             id="events-title"
             eyebrow="Предстои"
@@ -180,7 +180,7 @@ export default async function HomePage() {
 
       {/* Gallery preview */}
       {gallery.length > 0 && (
-        <section className="container-site pb-4" aria-labelledby="gallery-title">
+        <section className="home-band container-site py-16 md:py-24" aria-labelledby="gallery-title">
           <SectionHeading
             id="gallery-title"
             eyebrow="Атмосфера"
@@ -225,7 +225,7 @@ export default async function HomePage() {
       </Suspense>
 
       {/* Reservation CTA */}
-      <section className="container-site pb-20 md:pb-28">
+      <section className="home-band container-site py-16 md:py-24">
         <Reveal>
           <div className="grid overflow-hidden rounded-[var(--radius-panel)] bg-accent text-forest md:grid-cols-[0.9fr_1.1fr]">
             <div className="relative min-h-[320px]">

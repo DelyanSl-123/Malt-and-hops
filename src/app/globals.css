@@ -20,6 +20,7 @@
   --header-text: #f4e8ce;
   --logo-bg: #142d25;
   --section-alt: #244638;
+  --band: #1c3a30;
   color-scheme: dark;
 }
 
@@ -38,6 +39,7 @@
   --header-text: #242a26;
   --logo-bg: #142d25;
   --section-alt: #fbf5e8;
+  --band: #eadcbc;
   color-scheme: light;
 }
 
@@ -262,4 +264,13 @@ html:not([data-age="ok"]):has([data-age-gate]) body {
 .range-thumb:focus-visible::-webkit-slider-thumb {
   outline: 2px solid var(--text);
   outline-offset: 2px;
+}
+
+/*
+ * Home page: every other section sits on a band (a bit lighter in the dark theme, a bit darker in the light one). The band is painted
+ * edge to edge with a border-image outset, so the section keeps its centred container.
+ * Sections that are not rendered (no events, no gallery) are simply not counted.
+ */
+.home-band:nth-child(even of .home-band) {
+  border-image: conic-gradient(var(--band) 0 0) fill 0 / / 0 100vmax;
 }
