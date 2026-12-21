@@ -6,6 +6,7 @@ import { getCurrentUser } from "../auth";
 import { demoId, demoStore } from "../demo-store";
 import { serverClient } from "../supabase/server";
 import { rateLimit } from "../rate-limit";
+import { kegCancellable } from "../keg-status";
 import type { FormState } from "../form-state";
 import {
   contactRow,
@@ -158,6 +159,22 @@ export async function cancelMyReservation(id: string): Promise<{ ok: boolean; me
     const r = demoStore().reservations.find((x) => x.id === id && x.user_id === user.id);
     if (!r || r.status === "cancelled") return { ok: false, message: "Резервацията не може да бъде отказана." };
     r.status = "cancelled";
+  }
+  updateTag(ACCOUNT_TAG);
+  return { ok: true };
+}
+
+export async function cancelMyKegRequest(id: string): Promise<{ ok: boolean; message?: string }> {
+  const user = await getCurrentUser();
+  if (!user) return { ok: false, message: "Влез отново." };
+  const db = await serverClient();
+  if (db) {
+    const { error } = await db.rpc("cancel_my_keg_request", { target: id });
+    if (error) return { ok: false, message: "Заявката не може да бъде отказана." };
+  } else {
+    const k = demoStore().kegRequests.find((x) => x.id === id && x.user_id === user.id);
+    if (!k || !kegCancellable(k, sofiaToday())) return { ok: false, message: "Заявката не може да бъде отказана." };
+    k.status = "cancelled";
   }
   updateTag(ACCOUNT_TAG);
   return { ok: true };

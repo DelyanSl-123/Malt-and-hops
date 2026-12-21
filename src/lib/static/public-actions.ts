@@ -118,6 +118,14 @@ export async function cancelMyReservation(id: string): Promise<{ ok: boolean; me
   return { ok: true };
 }
 
+export async function cancelMyKegRequest(id: string): Promise<{ ok: boolean; message?: string }> {
+  const db = browserClient();
+  if (!db || !(await currentBrowserUser())) return { ok: false, message: "Влез отново." };
+  const { error } = await db.rpc("cancel_my_keg_request", { target: id });
+  if (error) return { ok: false, message: "Заявката не може да бъде отказана." };
+  return { ok: true };
+}
+
 /** Minimal session info for the header. */
 export async function whoAmI(): Promise<HeaderMe | null> {
   const user = await currentBrowserUser();

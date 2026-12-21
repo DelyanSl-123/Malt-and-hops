@@ -106,3 +106,36 @@ test("admin can sign out from the panel on a phone", async ({ page }) => {
   await page.goto("/admin");
   await expect(page).toHaveURL(/\/login/);
 });
+
+test("client sees what the keg request status means and can cancel it", async ({ page }) => {
+  await login(page, "client@demo.bg");
+  const kegs = page.locator("section", { has: page.getByRole("heading", { name: "Заявки за кегове" }) });
+  const card = kegs.getByRole("listitem").first();
+  await expect(card).toContainText("Нова");
+  await expect(card).toContainText("Ще ти се обадим");
+  page.once("dialog", (d) => d.accept());
+  await card.getByRole("button", { name: "Откажи" }).click();
+  await expect(card).toContainText("Отказана");
+  await expect(card).toContainText("Заявката е отказана и затворена.");
+  await expect(card.getByRole("button", { name: "Откажи" })).toHaveCount(0);
+});
+
+test("staff must confirm before closing a keg request, and a closed request cannot change", async ({ page }) => {
+  await login(page, "staff@demo.bg");
+  await page.goto("/admin/keg-requests");
+  const name = "Статус на заявката на Мартин Колев";
+  const select = page.getByRole("combobox", { name });
+  // Dismissing the question keeps the request open.
+  page.once("dialog", (d) => d.dismiss());
+  await select.selectOption("delivered");
+  await expect(select).not.toHaveValue("delivered");
+  // Accepting closes it: the select turns into a read-only badge.
+  page.once("dialog", (d) => {
+    expect(d.message()).toContain("няма да може да се променя");
+    d.accept();
+  });
+  await select.selectOption("delivered");
+  await page.reload();
+  await expect(page.getByRole("combobox", { name })).toHaveCount(0);
+  await expect(page.getByText("Затворена").first()).toBeVisible();
+});
