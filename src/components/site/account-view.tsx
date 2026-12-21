@@ -8,6 +8,7 @@ import { ProfileForm } from "@/components/forms/auth-forms";
 import { StatusBadge } from "@/components/site/status-badge";
 import { CancelReservationButton } from "@/components/site/cancel-reservation";
 import { LinkButton, buttonClass } from "@/components/ui/button";
+import { KEG_STATUS_HINTS, kegCancellable } from "@/lib/keg-status";
 
 export type AccountUser = { email: string; full_name: string; phone: string; role: Role };
 export type AccountKegRequest = KegRequest & { package: Pick<KegPackage, "name" | "volume_l"> | null };
@@ -134,6 +135,12 @@ export function AccountView({
                   {k.delivery ? ` · доставка: ${k.address}` : " · взимане от бара"}
                 </p>
                 {k.beer_preference && <p className="mt-1 text-sm text-muted">Бира: {k.beer_preference}</p>}
+                <p className="mt-3 text-sm">{KEG_STATUS_HINTS[k.status]}</p>
+                {kegCancellable(k, today) && (
+                  <div className="mt-3">
+                    <CancelReservationButton id={k.id} kind="keg" onDone={onChanged} />
+                  </div>
+                )}
               </li>
             ))}
           </ul>

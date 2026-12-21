@@ -69,7 +69,7 @@ function createStore(): DemoStore {
     gallery: structuredClone(seedGallery),
     reviews: structuredClone(seedReviews),
     reservations: seedReservations(now).map((r, i) => ({ ...r, user_id: i === 0 ? "u-client" : null })),
-    kegRequests: seedKegRequests(now).map((k) => ({ ...k, user_id: "u-client" })),
+    kegRequests: seedKegRequests(now).map((k) => ({ ...k, user_id: k.id === "k-1" ? "u-client" : null })),
     messages: structuredClone(seedMessages),
     users: [
       { id: "u-admin", email: "admin@demo.bg", password: DEMO_PASSWORD, full_name: "Админ Демо", phone: "+359 88 000 0001", role: "admin", created_at: created },

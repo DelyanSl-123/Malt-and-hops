@@ -15,3 +15,5 @@ PSQL=(psql -h "$DIR" -p "$PORT" -U postgres -v ON_ERROR_STOP=1 -q)
 for f in supabase/migrations/*.sql; do "${PSQL[@]}" -f "$f" t >/dev/null; done
 "${PSQL[@]}" -f supabase/tests/security.sql t
 echo "security.sql: all checks passed"
+"${PSQL[@]}" -f supabase/tests/keg-requests.sql t
+echo "keg-requests.sql: all checks passed"
