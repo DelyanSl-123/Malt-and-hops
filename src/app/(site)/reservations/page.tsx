@@ -15,7 +15,7 @@ export default async function ReservationsPage() {
   return (
     <div className="container-site grid gap-10 pb-24 pt-10 md:pt-12 lg:grid-cols-[620fr_660fr] lg:gap-12">
       <div className="relative isolate flex min-h-[380px] flex-col justify-end overflow-hidden rounded-[var(--radius-panel)] bg-black p-8 text-cream md:p-10 lg:sticky lg:top-28 lg:min-h-[760px] lg:self-start">
-        <Image src="/images/friends.webp" alt="" fill priority sizes="(min-width: 1024px) 45vw, 100vw" className="-z-10 object-cover object-[70%_center]" />
+        <Image src="/images/hero-toast.webp" alt="" fill priority sizes="(min-width: 1024px) 45vw, 100vw" className="-z-10 object-cover object-[50%_center]" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
         <p className="eyebrow">Отговаряме до 15 мин.</p>
         <h1 className="mt-3 font-display text-[clamp(2.75rem,6vw,4.5rem)] font-black uppercase leading-[0.95]">
