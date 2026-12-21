@@ -1,6 +1,7 @@
 import "server-only";
 import { demoId, demoStore, type DemoStore } from "../demo-store";
 import { serverClient } from "../supabase/server";
+import { isKegClosed } from "../keg-status";
 import type { ContactMessage, KegRequest, Reservation, Settings } from "../types";
 import type { Role } from "../roles";
 import type { ResourceKey } from "./resources";
@@ -140,6 +141,7 @@ export async function setKegRequestStatus(id: string, status: KegRequest["status
   const r = await repo();
   if (r) return r.setKegRequestStatus(id, status);
   const x = demoStore().kegRequests.find((y) => y.id === id);
+  if (x && isKegClosed(x.status)) throw new Error("Затворената заявка не може да се променя.");
   if (x) {
     const before = { ...x };
     x.status = status;
