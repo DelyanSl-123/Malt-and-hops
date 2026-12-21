@@ -6,12 +6,13 @@ import { useSearchParams } from "next/navigation";
 import { Minus, Phone, Plus, Users } from "lucide-react";
 import { submitReservation } from "@/lib/actions/public";
 import { initialFormState } from "@/lib/form-state";
+import { isBookableSlot, isOpenOn } from "@/lib/business";
 import { guestsLabel, sofiaParts } from "@/lib/format";
 import type { BarEvent } from "@/lib/types";
 import { MAX_GUESTS_ONLINE, RESERVATION_DAYS_AHEAD, RESERVATION_TIMES, addDays } from "@/lib/validation";
 import { Button } from "../ui/button";
 import { chipClass } from "../ui/chip";
-import { FieldError, FormMessage, Honeypot, Label, SuccessPanel, errorProps, useMyContact, useSofiaToday } from "./fields";
+import { FieldError, FormMessage, Honeypot, Label, SuccessPanel, errorProps, useMyContact, useSofiaNow } from "./fields";
 
 const WEEKDAYS = ["НД", "ПН", "ВТ", "СР", "ЧТ", "ПТ", "СБ"];
 
@@ -22,10 +23,20 @@ function dayLabel(date: string, today: string) {
   return `${WEEKDAYS[d.getUTCDay()]} ${d.getUTCDate()}`;
 }
 
-export function ReservationForm({ events, phone }: { events: BarEvent[]; phone: string }) {
+export function ReservationForm({
+  events,
+  phone,
+  openingHours,
+}: {
+  events: BarEvent[];
+  phone: string;
+  /** Admin "Работно време", e.g. `Tu-Su 16:00-01:00`: closed days and hours are inactive. */
+  openingHours: string;
+}) {
   const [state, action, pending] = useActionState(submitReservation, initialFormState);
   const params = useSearchParams();
-  const today = useSofiaToday();
+  const now = useSofiaNow();
+  const today = now?.today ?? null;
   const me = useMyContact();
   const eventParam = params.get("event") ?? "";
   const preselected = events.find((e) => e.id === eventParam);
@@ -51,16 +62,27 @@ export function ReservationForm({ events, phone }: { events: BarEvent[]; phone: 
     );
   }
 
+  const bookable = (d: string, t: string) => !!now && isBookableSlot(d, t, openingHours, now);
+  const hasFreeTime = (d: string) => RESERVATION_TIMES.some((t) => bookable(d, t));
   const quickDays = today
     ? Array.from({ length: 5 }, (_, i) => addDays(today, i))
     : [];
-  const effectiveDate = date || quickDays[0] || "";
+  // First day with a free time; look past the quick days when the bar is closed on all of them.
+  const firstFreeDay = today
+    ? Array.from({ length: RESERVATION_DAYS_AHEAD + 1 }, (_, i) => addDays(today, i)).find(hasFreeTime) ?? ""
+    : "";
+  const effectiveDate = date || firstFreeDay;
+  const dateClosed = !!effectiveDate && !isOpenOn(effectiveDate, openingHours);
+  // Keep the chosen time while it is free; otherwise move to the first free time of that day.
+  const effectiveTime = !now || bookable(effectiveDate, time)
+    ? time
+    : RESERVATION_TIMES.find((t) => bookable(effectiveDate, t)) ?? "";
 
   return (
     <form action={action} noValidate className="relative space-y-7">
       <Honeypot />
       <input type="hidden" name="date" value={effectiveDate} />
-      <input type="hidden" name="time" value={time} />
+      <input type="hidden" name="time" value={effectiveTime} />
       <input type="hidden" name="guests" value={guests} />
 
       <fieldset>
@@ -70,6 +92,8 @@ export function ReservationForm({ events, phone }: { events: BarEvent[]; phone: 
             <button
               key={d}
               type="button"
+              disabled={!hasFreeTime(d)}
+              title={hasFreeTime(d) ? undefined : isOpenOn(d, openingHours) ? "Няма свободни часове" : "Почивен ден"}
               aria-pressed={!customDate && effectiveDate === d}
               onClick={() => {
                 setCustomDate(false);
@@ -100,6 +124,11 @@ export function ReservationForm({ events, phone }: { events: BarEvent[]; phone: 
             onChange={(e) => setDate(e.target.value)}
           />
         )}
+        {dateClosed && (
+          <p className="mt-2 text-sm font-bold text-hot" role="status">
+            В този ден не работим. Избери друг ден.
+          </p>
+        )}
         <FieldError id="date-error" message={state.errors?.date} />
       </fieldset>
 
@@ -107,7 +136,14 @@ export function ReservationForm({ events, phone }: { events: BarEvent[]; phone: 
         <legend className="mb-2.5 text-[11px] font-extrabold uppercase tracking-[0.1em] text-muted">Час</legend>
         <div className="flex flex-wrap gap-2">
           {RESERVATION_TIMES.map((t) => (
-            <button key={t} type="button" aria-pressed={time === t} onClick={() => setTime(t)} className={chipClass(time === t, "h-10")}>
+            <button
+              key={t}
+              type="button"
+              disabled={!!now && !bookable(effectiveDate, t)}
+              aria-pressed={effectiveTime === t}
+              onClick={() => setTime(t)}
+              className={chipClass(effectiveTime === t, "h-10")}
+            >
               {t}
             </button>
           ))}

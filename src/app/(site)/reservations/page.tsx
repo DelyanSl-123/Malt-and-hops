@@ -33,7 +33,7 @@ export default async function ReservationsPage() {
       </div>
       <div className="lg:pt-6">
         <Suspense>
-          <ReservationForm events={events} phone={s.phone} />
+          <ReservationForm events={events} phone={s.phone} openingHours={s.opening_hours} />
         </Suspense>
       </div>
     </div>

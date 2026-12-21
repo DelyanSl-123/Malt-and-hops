@@ -91,3 +91,72 @@ export function socialLinks(s: Settings): SocialLink[] {
   ];
   return links.filter((l): l is SocialLink => l !== null);
 }
+
+/** Minutes from midnight for `HH:MM`. */
+function minutes(t: string): number {
+  const [h, m] = t.split(":").map(Number);
+  return h * 60 + m;
+}
+
+/** JS weekday (0 = Sunday) for each schema.org day name. */
+const WEEKDAY_INDEX: Record<string, number> = {
+  Sunday: 0,
+  Monday: 1,
+  Tuesday: 2,
+  Wednesday: 3,
+  Thursday: 4,
+  Friday: 5,
+  Saturday: 6,
+};
+
+/**
+ * Opening window per weekday (0 = Sunday) in minutes from midnight; a close at or
+ * before the opening time means after midnight (`16:00-02:00` → 960–1560).
+ * Days missing from the map are closed. Empty or invalid text = open every day.
+ */
+export function openingWindows(text: string): Map<number, { opens: number; closes: number }> | null {
+  const specs = openingHoursSpecification(text);
+  if (!specs.length) return null;
+  const out = new Map<number, { opens: number; closes: number }>();
+  for (const s of specs) {
+    const opens = minutes(s.opens);
+    let closes = minutes(s.closes);
+    if (closes <= opens) closes += 24 * 60;
+    for (const day of s.dayOfWeek) out.set(WEEKDAY_INDEX[day], { opens, closes });
+  }
+  return out;
+}
+
+/** Last table can be booked this long before closing. */
+export const LAST_TABLE_BEFORE_CLOSE_MIN = 60;
+
+/** Weekday (0 = Sunday) of a YYYY-MM-DD date. */
+export function weekdayOf(isoDate: string): number {
+  return new Date(`${isoDate}T12:00:00Z`).getUTCDay();
+}
+
+/** True when the bar works on that date (by the admin's opening hours). */
+export function isOpenOn(isoDate: string, openingHours: string): boolean {
+  const w = openingWindows(openingHours);
+  return !w || w.has(weekdayOf(isoDate));
+}
+
+/**
+ * Whether a table can be booked for `time` on `date`: the bar works that day, the
+ * time is within its hours (up to an hour before closing) and, for today, not past.
+ */
+export function isBookableSlot(
+  date: string,
+  time: string,
+  openingHours: string,
+  now: { today: string; time: string },
+): boolean {
+  if (date < now.today) return false;
+  if (date === now.today && minutes(time) <= minutes(now.time)) return false;
+  const w = openingWindows(openingHours);
+  if (!w) return true;
+  const win = w.get(weekdayOf(date));
+  if (!win) return false;
+  const t = minutes(time);
+  return t >= win.opens && t <= win.closes - LAST_TABLE_BEFORE_CLOSE_MIN;
+}
