@@ -74,6 +74,16 @@ test("reservation form shows errors for missing fields and books a table", async
   await expect(page.getByRole("status")).toBeVisible();
 });
 
+test("reservation times already past today are inactive", async ({ page }) => {
+  // 19:10 in Sofia: earlier times are off and the first free one is chosen.
+  await page.clock.install({ time: new Date("2026-12-21T17:10:00Z") });
+  await page.goto("/reservations");
+  const times = page.getByRole("group", { name: "Час" });
+  await expect(times.getByRole("button", { name: "19:00" })).toBeDisabled();
+  await expect(times.getByRole("button", { name: "19:30" })).toHaveAttribute("aria-pressed", "true");
+  await expect(times.getByRole("button", { name: "23:00" })).toBeEnabled();
+});
+
 test("keg rental page lists the packages", async ({ page }) => {
   await page.goto("/kegs#zayavka");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();

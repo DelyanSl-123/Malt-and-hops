@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addDays, contactSchema, fieldErrors, kegRequestSchema, reservationSchema, sofiaToday } from "@/lib/validation";
+import { addDays, contactSchema, fieldErrors, kegRequestSchema, reservationSchema, sofiaNowTime, sofiaToday } from "@/lib/validation";
 
 // 2026-12-18 is a Friday; 2026-12-21 is a Monday.
 const TODAY = "2026-12-18";
@@ -33,6 +33,22 @@ describe("reservationSchema", () => {
     const r = schema.safeParse({ ...reservation, ...patch });
     return r.success ? {} : fieldErrors(r.error);
   };
+
+  it("rejects a closed day and a time already past", () => {
+    // TODAY is a Friday; the bar works Tue–Sun, so Monday 21 Dec is closed.
+    const hours = reservationSchema(TODAY, { openingHours: "Tu-Su 16:00-01:00", nowTime: "20:10" });
+    const errs = (patch: Record<string, string>) => {
+      const r = hours.safeParse({ ...reservation, ...patch });
+      return r.success ? {} : fieldErrors(r.error);
+    };
+    expect(errs({ date: "2026-12-21" }).date).toMatch(/не работим/);
+    expect(errs({ date: TODAY, time: "20:00" }).time).toMatch(/час/);
+    expect(errs({ date: TODAY, time: "20:30" })).toEqual({});
+  });
+
+  it("reads the Sofia clock as HH:MM", () => {
+    expect(sofiaNowTime(new Date("2026-12-18T18:05:00Z"))).toBe("20:05");
+  });
 
   it("accepts a valid booking and coerces values", () => {
     const r = schema.parse(reservation);

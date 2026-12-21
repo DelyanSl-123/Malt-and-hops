@@ -3,7 +3,7 @@ import { cn } from "./cn";
 
 export function chipClass(active = false, className?: string) {
   return cn(
-    "inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-[11px] font-extrabold uppercase tracking-[0.1em] transition",
+    "inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-[11px] font-extrabold uppercase tracking-[0.1em] transition disabled:cursor-not-allowed disabled:bg-transparent disabled:text-muted disabled:line-through disabled:opacity-50 disabled:ring-1 disabled:ring-inset disabled:ring-surface-2",
     active ? "bg-accent text-on-accent" : "bg-surface-2/70 text-fg hover:bg-surface-2",
     className,
   );
