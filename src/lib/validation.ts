@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isBookableSlot, isOpenOn } from "./business";
 
 /** Table reservations accepted online; bigger groups call the bar. */
 export const MAX_GUESTS_ONLINE = 10;
@@ -19,6 +20,11 @@ const phoneRegex = /^\+?[0-9\s\-()]{7,20}$/;
 /** Today in Sofia as YYYY-MM-DD. */
 export function sofiaToday(now = new Date()): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Sofia" }).format(now);
+}
+
+/** Current time in Sofia as HH:MM. */
+export function sofiaNowTime(now = new Date()): string {
+  return new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Sofia", hour: "2-digit", minute: "2-digit", hour12: false }).format(now);
 }
 
 export function addDays(isoDate: string, days: number): string {
@@ -49,7 +55,14 @@ const honeypot = z.string().max(0, "Спам.").optional();
 const checkbox = (message: string) =>
   z.preprocess((v) => v === true || v === "on" || v === "true", z.literal(true, { error: message }));
 
-export function reservationSchema(today = sofiaToday()) {
+/**
+ * `openingHours` (admin "Работно време", e.g. `Tu-Su 16:00-01:00`) closes the days the
+ * bar does not work; `nowTime` (Sofia, HH:MM) rejects times already past today.
+ */
+export function reservationSchema(
+  today = sofiaToday(),
+  { openingHours = "", nowTime }: { openingHours?: string; nowTime?: string } = {},
+) {
   const last = addDays(today, RESERVATION_DAYS_AHEAD);
   return z
     .object({
@@ -74,7 +87,15 @@ export function reservationSchema(today = sofiaToday()) {
       adults: checkbox("Потвърди, че всички гости са над 18 г."),
       website: honeypot,
     })
-    .strict();
+    .strict()
+    .superRefine((r, ctx) => {
+      if (r.date < today || r.date > last) return;
+      if (!isOpenOn(r.date, openingHours)) {
+        ctx.addIssue({ code: "custom", path: ["date"], message: "В този ден не работим. Избери друг ден." });
+      } else if (!isBookableSlot(r.date, r.time, openingHours, { today, time: nowTime ?? "00:00" })) {
+        ctx.addIssue({ code: "custom", path: ["time"], message: "Този час вече не е свободен. Избери друг час." });
+      }
+    });
 }
 
 export type ReservationInput = z.infer<ReturnType<typeof reservationSchema>>;

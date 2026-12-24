@@ -5,7 +5,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { getMyContact } from "@/lib/actions/public";
 import { CheckCircle2 } from "lucide-react";
 import type { FormState } from "@/lib/form-state";
-import { sofiaToday } from "@/lib/validation";
+import { sofiaNowTime, sofiaToday } from "@/lib/validation";
 
 export function Label({ htmlFor, children }: { htmlFor?: string; children: ReactNode }) {
   return (
@@ -66,6 +66,19 @@ const noop = () => () => {};
 /** Today's date in Sofia, or null during server render. */
 export function useSofiaToday() {
   return useSyncExternalStore(noop, () => sofiaToday(), () => null);
+}
+
+const everyHalfMinute = (onChange: () => void) => {
+  const id = setInterval(onChange, 30_000);
+  return () => clearInterval(id);
+};
+const nowKey = () => `${sofiaToday()} ${sofiaNowTime()}`;
+/** Sofia date and HH:MM, refreshed every 30 s; null during server render. */
+export function useSofiaNow(): { today: string; time: string } | null {
+  const key = useSyncExternalStore(everyHalfMinute, nowKey, () => null);
+  if (!key) return null;
+  const [today, time] = key.split(" ");
+  return { today, time };
 }
 
 /** Contact details of the signed-in visitor, used to prefill forms. */

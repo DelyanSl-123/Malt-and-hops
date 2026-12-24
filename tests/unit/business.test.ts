@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isValidOpeningHours, openingHoursSpecification, socialLinks, telHref } from "@/lib/business";
+import { isBookableSlot, isOpenOn, isValidOpeningHours, openingHoursSpecification, socialLinks, telHref } from "@/lib/business";
 import { barJsonLd } from "@/components/site/json-ld";
 import { seedSettings } from "@/lib/seed";
 import { contactRow, contactSchema } from "@/lib/validation";
@@ -68,5 +68,37 @@ describe("contact form phone", () => {
     expect(contactSchema.safeParse({ ...base, phone: "abc" }).success).toBe(false);
     const r = contactSchema.safeParse({ ...base, phone: "+359 88 123 4567" });
     expect(contactRow(r.data!)).toEqual({ email: base.email, phone: "+359 88 123 4567", message: base.message });
+  });
+});
+
+describe("reservation slots from opening hours", () => {
+  // 2026-12-21 is a Monday, 2026-12-22 a Tuesday.
+  const HOURS = "Tu-Su 16:00-01:00";
+  const morning = { today: "2026-12-21", time: "10:00" };
+
+  it("closes the days that are not in the opening hours", () => {
+    expect(isOpenOn("2026-12-21", HOURS)).toBe(false);
+    expect(isOpenOn("2026-12-22", HOURS)).toBe(true);
+    expect(isBookableSlot("2026-12-21", "19:00", HOURS, morning)).toBe(false);
+  });
+
+  it("treats empty or invalid hours as open every day", () => {
+    expect(isOpenOn("2026-12-21", "")).toBe(true);
+    expect(isBookableSlot("2026-12-21", "14:00", "нещо", morning)).toBe(true);
+  });
+
+  it("allows times from opening until an hour before closing, also after midnight", () => {
+    expect(isBookableSlot("2026-12-22", "15:30", HOURS, morning)).toBe(false);
+    expect(isBookableSlot("2026-12-22", "16:00", HOURS, morning)).toBe(true);
+    expect(isBookableSlot("2026-12-22", "23:00", HOURS, morning)).toBe(true);
+    expect(isBookableSlot("2026-12-22", "23:00", "Tu 16:00-23:30", morning)).toBe(false);
+  });
+
+  it("makes times that are already past today inactive", () => {
+    const evening = { today: "2026-12-22", time: "19:05" };
+    expect(isBookableSlot("2026-12-22", "19:00", HOURS, evening)).toBe(false);
+    expect(isBookableSlot("2026-12-22", "19:30", HOURS, evening)).toBe(true);
+    expect(isBookableSlot("2026-12-23", "16:00", HOURS, evening)).toBe(true);
+    expect(isBookableSlot("2026-12-21", "20:00", HOURS, evening)).toBe(false);
   });
 });

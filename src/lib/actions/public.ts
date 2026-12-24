@@ -15,10 +15,12 @@ import {
   formDataToObject,
   kegRequestSchema,
   reservationSchema,
+  sofiaNowTime,
   sofiaToday,
 } from "../validation";
 import { isStaffRole } from "../roles";
 import { countPending, fetchMine, fetchPending, statusMap, type HeaderMe } from "../header-news";
+import { getSettings } from "../data";
 
 async function clientKey(scope: string) {
   const h = await headers();
@@ -40,7 +42,8 @@ const RESERVATION_KEYS = ["date", "time", "guests", "name", "phone", "email", "n
 
 export async function submitReservation(_prev: FormState, formData: FormData): Promise<FormState> {
   const values = formDataToObject(formData, RESERVATION_KEYS);
-  const parsed = reservationSchema().safeParse(values);
+  const settings = await getSettings();
+  const parsed = reservationSchema(sofiaToday(), { openingHours: settings.opening_hours, nowTime: sofiaNowTime() }).safeParse(values);
   if (!parsed.success) {
     return { status: "error", message: "Провери полетата в червено.", errors: fieldErrors(parsed.error), values };
   }
