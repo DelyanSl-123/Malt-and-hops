@@ -98,6 +98,17 @@ export async function Footer() {
             <CookieSettingsLink />
           </p>
         </div>
+        <p className="border-t border-line py-4 text-center text-[13px] text-muted">
+          Изработка:{" "}
+          <a
+            href="https://delio.bg"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-bold text-fg hover:text-accent-text hover:underline"
+          >
+            DÉLIO Technologies
+          </a>
+        </p>
       </div>
     </footer>
   );
