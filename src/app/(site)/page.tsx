@@ -21,6 +21,7 @@ import { EventCard } from "@/components/site/event-card";
 import { StyleMarquee } from "@/components/site/marquee";
 import { LogoVideo } from "@/components/site/logo";
 import { InstagramFeed } from "@/components/site/instagram-feed";
+import { PourVideo } from "@/components/site/pour-video";
 import { ReviewsSection } from "@/components/site/reviews-section";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
@@ -154,6 +155,30 @@ export default async function HomePage() {
             </li>
           ))}
         </ul>
+      </section>
+
+      {/* Beer being poured (portrait video) */}
+      <section
+        className="home-band container-site py-16 md:py-24"
+        aria-labelledby="pour-title"
+      >
+        <div className="grid items-center gap-8 md:grid-cols-2 md:gap-16">
+          <Reveal className="mx-auto w-full max-w-[26rem] md:mr-0">
+            <PourVideo />
+          </Reveal>
+          <Reveal delay={0.1}>
+            <p className="eyebrow">Прясно от крана</p>
+            <h2 id="pour-title" className="display-l mt-3">
+              Твоята вече се налива
+            </h2>
+            <p className="mt-4 max-w-md text-lg text-muted">
+              Студена, с гъста пяна и точно навреме.
+            </p>
+            <LinkButton href="/reservations" className="mt-8" arrow>
+              Запази маса
+            </LinkButton>
+          </Reveal>
+        </div>
       </section>
 
       {/* Kegs for parties */}

@@ -25,6 +25,22 @@ test("home page shows the hero and links to the menu", async ({ page }) => {
   await expect(page).toHaveURL(/\/beers/);
 });
 
+test("home page plays the pouring video only on screen and lets the visitor pause it", async ({ page }) => {
+  await page.goto("/");
+  const section = page.locator("section[aria-labelledby=pour-title]");
+  const video = section.locator("video");
+  const paused = () => video.evaluate((v: HTMLVideoElement) => v.paused);
+  expect(await paused()).toBe(true);
+  await section.scrollIntoViewIfNeeded();
+  await video.scrollIntoViewIfNeeded();
+  await expect.poll(paused).toBe(false);
+  await section.getByRole("button", { name: "Спри видеото" }).click();
+  await expect.poll(paused).toBe(true);
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await video.scrollIntoViewIfNeeded();
+  await expect(section.getByRole("button", { name: "Пусни видеото" })).toBeVisible();
+});
+
 test("home page shows guest reviews with a link to all reviews on Facebook", async ({ page }) => {
   await page.goto("/");
   const section = page.locator("section[aria-labelledby=reviews-title]");
