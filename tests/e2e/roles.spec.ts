@@ -139,34 +139,3 @@ test("staff must confirm before closing a keg request, and a closed request cann
   await expect(page.getByRole("combobox", { name })).toHaveCount(0);
   await expect(page.getByText("Затворена").first()).toBeVisible();
 });
-
-test("admin must confirm before a user's role changes", async ({ page }) => {
-  test.setTimeout(90_000); // signing in may wait for the next two-factor code
-  await login(page, "admin@demo.bg");
-  await page.goto("/admin/users");
-  const select = page.getByRole("combobox", { name: "Роля на Иван Петров" });
-  const dialog = page.getByRole("dialog", { name: "Смяна на роля" });
-
-  // Cancel and Escape both keep the old role.
-  await select.selectOption("staff");
-  await expect(dialog).toContainText("Иван Петров: от Клиент на Служител.");
-  await expect(dialog.getByRole("button", { name: "Отказ" })).toBeFocused();
-  await dialog.getByRole("button", { name: "Отказ" }).click();
-  await expect(dialog).toBeHidden();
-  await expect(select).toHaveValue("client");
-  await select.selectOption("admin");
-  await page.keyboard.press("Escape");
-  await expect(dialog).toBeHidden();
-  await page.reload();
-  await expect(select).toHaveValue("client");
-
-  // Confirming saves it; then the role goes back so other tests see the seed data.
-  for (const role of ["staff", "client"]) {
-    await select.selectOption(role);
-    await dialog.getByRole("button", { name: "Смени ролята" }).click();
-    await expect(dialog).toBeHidden();
-    await expect(select).toBeEnabled();
-    await page.reload();
-    await expect(select).toHaveValue(role);
-  }
-});

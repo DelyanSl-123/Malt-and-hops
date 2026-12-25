@@ -92,12 +92,35 @@ test("5 wrong codes end the sign-in: start again from the password", async ({ pa
   forgetTwoFactor(email);
 });
 
+/** On /admin/users: gives the role and confirms it; ends when the server has saved it. */
+async function makeStaff(page: Page, name: RegExp) {
+  const role = page.getByRole("combobox", { name });
+  await role.selectOption("staff");
+  await page.getByRole("dialog", { name: "Смяна на роля" }).getByRole("button", { name: "Смени ролята" }).click();
+  await expect(role).toBeEnabled();
+  await expect(role).toHaveValue("staff");
+}
+
 test("a new staff member must set up 2FA before the admin panel opens", async ({ page }) => {
+  test.setTimeout(90_000); // signing in may wait for the next two-factor code
   const email = await register(page, "Stoyan");
   await login(page, "admin@demo.bg");
   await page.goto("/admin/users");
-  await page.getByRole("combobox", { name: /Stoyan/ }).selectOption("staff");
-  await expect(page.getByRole("combobox", { name: /Stoyan/ })).toHaveValue("staff");
+  // The role changes only after a confirmation: cancel and Escape keep the old one.
+  const role = page.getByRole("combobox", { name: /Stoyan/ });
+  const dialog = page.getByRole("dialog", { name: "Смяна на роля" });
+  await role.selectOption("staff");
+  await expect(dialog).toContainText("Stoyan Тестов: от Клиент на Служител.");
+  await expect(dialog.getByRole("button", { name: "Отказ" })).toBeFocused();
+  await dialog.getByRole("button", { name: "Отказ" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(role).toHaveValue("client");
+  await role.selectOption("admin");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await page.reload();
+  await expect(role).toHaveValue("client");
+  await makeStaff(page, /Stoyan/);
 
   await passwordStep(page, email);
   await page.waitForURL(/\/account\/security\?required=1/);
@@ -116,8 +139,7 @@ test("staff can move 2FA to a new phone: the old key stops working", async ({ pa
   const email = await register(page, "Rumen");
   await login(page, "admin@demo.bg");
   await page.goto("/admin/users");
-  await page.getByRole("combobox", { name: /Rumen/ }).selectOption("staff");
-  await expect(page.getByRole("combobox", { name: /Rumen/ })).toHaveValue("staff");
+  await makeStaff(page, /Rumen/);
   await passwordStep(page, email);
   await page.waitForURL(/\/account\/security\?required=1/);
   await enableTwoFactor(page, email);
