@@ -18,6 +18,8 @@ import {
   sofiaNowTime,
   sofiaToday,
 } from "../validation";
+import { isStaffRole } from "../roles";
+import { countPending, fetchMine, fetchPending, statusMap, type HeaderMe } from "../header-news";
 import { getSettings } from "../data";
 
 async function clientKey(scope: string) {
@@ -182,7 +184,26 @@ export async function cancelMyKegRequest(id: string): Promise<{ ok: boolean; mes
 }
 
 /** Minimal session info for the header (the public pages themselves stay cached). */
-export async function whoAmI(): Promise<{ name: string; role: string } | null> {
+export async function whoAmI(): Promise<HeaderMe | null> {
   const user = await getCurrentUser();
-  return user ? { name: user.full_name, role: user.role } : null;
+  if (!user) return null;
+  const me: HeaderMe = { id: user.id, name: user.full_name, role: user.role, pending: 0, mine: {} };
+  const db = await serverClient();
+  if (isStaffRole(user.role)) {
+    const today = sofiaToday();
+    if (db) me.pending = await fetchPending(db, today);
+    else {
+      const store = demoStore();
+      me.pending = countPending(store.reservations, store.kegRequests, store.messages, today);
+    }
+  } else if (db) {
+    me.mine = await fetchMine(db, user.id);
+  } else {
+    const store = demoStore();
+    me.mine = statusMap(
+      store.reservations.filter((r) => r.user_id === user.id),
+      store.kegRequests.filter((k) => k.user_id === user.id),
+    );
+  }
+  return me;
 }

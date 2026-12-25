@@ -16,7 +16,10 @@ import {
   formDataToObject,
   kegRequestSchema,
   reservationSchema,
+  sofiaToday,
 } from "@/lib/validation";
+import { isStaffRole } from "@/lib/roles";
+import { fetchMine, fetchPending, type HeaderMe } from "@/lib/header-news";
 
 const SAVE_FAILED = "Нещо се обърка и заявката не е записана. Опитай пак или ни се обади.";
 const DEMO_NOTE = " (Демо версия: заявката не е записана.)";
@@ -124,7 +127,13 @@ export async function cancelMyKegRequest(id: string): Promise<{ ok: boolean; mes
 }
 
 /** Minimal session info for the header. */
-export async function whoAmI(): Promise<{ name: string; role: string } | null> {
+export async function whoAmI(): Promise<HeaderMe | null> {
   const user = await currentBrowserUser();
-  return user ? { name: user.full_name, role: user.role } : null;
+  const db = browserClient();
+  if (!user || !db) return null;
+  const me: HeaderMe = { id: user.id, name: user.full_name, role: user.role, pending: 0, mine: {} };
+  // Staff still at the code step have no access yet (RLS needs aal2): nothing to count.
+  if (isStaffRole(user.role)) me.pending = user.pending ? 0 : await fetchPending(db, sofiaToday());
+  else me.mine = await fetchMine(db, user.id);
+  return me;
 }
