@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { test, expect } from "./fixtures";
 
-const PAGES = ["/", "/beers", "/breweries", "/events", "/gallery", "/kegs", "/reservations", "/contact", "/about", "/login"];
+const PAGES = ["/", "/beers", "/breweries", "/events", "/gallery", "/kegs", "/reservations", "/contact", "/about", "/login", "/terms", "/privacy", "/cookies"];
 
 test.describe("accessibility (axe, WCAG 2.1 AA)", () => {
   for (const path of PAGES) {

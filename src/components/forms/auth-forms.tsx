@@ -88,9 +88,13 @@ export function RegisterForm() {
         <label className="flex cursor-pointer items-start gap-3 text-[15px]">
           <input type="checkbox" name="adult" required defaultChecked={v.adult === "on"} className="mt-0.5 size-5 shrink-0 accent-[var(--accent)]" {...invalid("adult", err("adult"))} />
           <span>
-            Над 18 години съм и приемам{" "}
+            Над 18 години съм, приемам{" "}
+            <Link href="/terms" className="underline">
+              Общите условия
+            </Link>{" "}
+            и прочетох{" "}
             <Link href="/privacy" className="underline">
-              политиката за поверителност
+              Политиката за поверителност
             </Link>
             .
           </span>

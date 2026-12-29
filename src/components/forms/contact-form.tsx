@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 import { submitContact } from "@/lib/actions/public";
 import { initialFormState } from "@/lib/form-state";
@@ -37,9 +38,17 @@ export function ContactForm() {
         </div>
       </div>
       <FormMessage state={state} />
-      <Button type="submit" arrow disabled={pending}>
-        {pending ? "Изпращаме…" : "Изпрати"}
-      </Button>
+      <div className="flex flex-wrap items-center gap-5">
+        <Button type="submit" arrow disabled={pending}>
+          {pending ? "Изпращаме…" : "Изпрати"}
+        </Button>
+        <p className="max-w-sm text-xs text-muted">
+          Ползваме данните ти само за да ти отговорим.{" "}
+          <Link href="/privacy" className="underline">
+            Поверителност
+          </Link>
+        </p>
+      </div>
     </form>
   );
 }

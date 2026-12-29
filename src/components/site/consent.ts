@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 
-/** "necessary" = only what the site needs to work; "all" = also Google Maps and Instagram embeds. */
+/** "necessary" = only what the site needs to work; "all" = also the Google Maps embed. */
 export type Consent = "necessary" | "all" | null;
 
 const KEY = "cookie-consent";

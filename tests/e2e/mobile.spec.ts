@@ -19,7 +19,7 @@ test("mobile beer filters open in a drawer", async ({ page }) => {
 
 const NARROW_PAGES = [
   "/", "/beers", "/breweries", "/events", "/gallery", "/kegs", "/reservations",
-  "/contact", "/about", "/login", "/register", "/privacy", "/cookies",
+  "/contact", "/about", "/login", "/register", "/terms", "/privacy", "/cookies",
 ];
 
 /** Page overflow with the html/body overflow-x: clip safety net switched off, so real overflow still fails. */

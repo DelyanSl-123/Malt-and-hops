@@ -87,6 +87,10 @@ export async function Footer() {
               © {year} {s.name}
             </span>
             ·
+            <Link href="/terms" className="hover:text-fg">
+              Общи условия
+            </Link>
+            ·
             <Link href="/privacy" className="hover:text-fg">
               Поверителност
             </Link>

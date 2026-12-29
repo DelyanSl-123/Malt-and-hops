@@ -156,6 +156,10 @@ export function KegForm({ packages, beerNames }: { packages: KegPackage[]; beerN
         </Button>
         <p className="max-w-sm text-xs text-muted">
           Плащане при получаване. Ще ти се обадим да потвърдим.{" "}
+          <Link href="/terms" className="underline">
+            Общи условия
+          </Link>
+          {" · "}
           <Link href="/privacy" className="underline">
             Поверителност
           </Link>

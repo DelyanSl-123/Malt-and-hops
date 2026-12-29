@@ -21,15 +21,15 @@ export function CookieBanner() {
         >
           <p className="font-display text-base font-bold">Бисквитки? Само необходимите.</p>
           <p className="mt-2 text-sm leading-relaxed text-muted">
-            Сайтът ползва само необходимото хранилище в браузъра (тема, потвърждение за възраст). Картата на Google и
-            снимките от Instagram зареждаме само ако разрешиш – те поставят свои бисквитки.{" "}
+            Сайтът ползва само необходимото хранилище в браузъра (тема, потвърждение за възраст). Картата на Google
+            зареждаме само ако разрешиш, защото поставя свои бисквитки.{" "}
             <Link href="/cookies" className="underline hover:text-fg">
               Научи повече
             </Link>
             .
           </p>
           <div className="mt-4 flex flex-col gap-2 sm:flex-row">
-            <button type="button" className={buttonClass("primary", "sm")} onClick={() => writeConsent("all")}>
+            <button type="button" className={buttonClass("outline", "sm")} onClick={() => writeConsent("all")}>
               Приемам всички
             </button>
             <button type="button" className={buttonClass("outline", "sm")} onClick={() => writeConsent("necessary")}>

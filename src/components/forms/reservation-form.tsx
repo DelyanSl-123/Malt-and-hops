@@ -247,6 +247,10 @@ export function ReservationForm({
         </Button>
         <p className="max-w-sm text-xs text-muted">
           Ползваме данните ти само за тази резервация.{" "}
+          <Link href="/terms" className="underline">
+            Общи условия
+          </Link>
+          {" · "}
           <Link href="/privacy" className="underline">
             Поверителност
           </Link>
