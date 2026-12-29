@@ -42,6 +42,8 @@ test("staff see the dot while requests wait; a client sees it after the bar chan
 
   await client.getByRole("link", { name: /^Профил:/ }).click();
   await expect(client).toHaveURL(/\/account$/);
+  // The profile marks the change as seen once the header has loaded; leaving earlier would keep the dot.
+  await expect(dot(client)).toHaveCount(0);
   await client.goto("/");
   await expect(client.getByRole("link", { name: /^Профил:/ })).toBeVisible();
   await expect(dot(client)).toHaveCount(0);
