@@ -2,6 +2,10 @@ import type { Metadata } from "next";
 import { getSettings, getUpcomingEvents } from "@/lib/data";
 import { absoluteUrl } from "@/lib/site";
 import { EventsCalendar } from "@/components/site/events-calendar";
+import { Backdrop } from "@/components/site/botanicals";
+import { PageHero } from "@/components/site/page-hero";
+import { WaveBand } from "@/components/site/wave";
+import { LinkButton } from "@/components/ui/button";
 import { JsonLd } from "@/components/site/json-ld";
 
 export const metadata: Metadata = {
@@ -13,10 +17,33 @@ export const metadata: Metadata = {
 export default async function EventsPage() {
   const [events, s] = await Promise.all([getUpcomingEvents(), getSettings()]);
   return (
-    <div className="container-site relative pb-24 pt-12 md:pt-16">
-      <p className="eyebrow mb-3">Какво предстои</p>
-      <h1 className="display-xl mb-10">Събития</h1>
-      <EventsCalendar events={events} />
+    <>
+      <PageHero
+        tone="red"
+        eyebrow="Какво предстои"
+        title="Събития"
+        lead="Музика на живо, дегустации и куизове. Избери вечер и си запази място."
+        image="/images/live.webp"
+      />
+      <div data-tone="red" className="relative isolate">
+        <Backdrop />
+        <div className="container-site pb-14 pt-8 md:pb-20 md:pt-10">
+          <EventsCalendar events={events} />
+        </div>
+      </div>
+      <WaveBand tone="amber" aria-labelledby="events-cta">
+        <div className="flex flex-wrap items-center justify-between gap-6">
+          <div>
+            <h2 id="events-cta" className="display-l">
+              Идваш с компания?
+            </h2>
+            <p className="mt-3 text-lg font-semibold">Запази маса отрано, за да сте заедно.</p>
+          </div>
+          <LinkButton href="/reservations" size="lg" arrow>
+            Резервирай маса
+          </LinkButton>
+        </div>
+      </WaveBand>
       <JsonLd
         data={events.map((e) => ({
           "@context": "https://schema.org",
@@ -35,6 +62,6 @@ export default async function EventsPage() {
           organizer: { "@type": "Organization", name: s.name, url: absoluteUrl("/") },
         }))}
       />
-    </div>
+    </>
   );
 }

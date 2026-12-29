@@ -15,8 +15,11 @@ import {
   type BeerFilters,
   type SortKey,
 } from "@/lib/beer-filter";
+import { beersLabel } from "@/lib/format";
 import type { BeerWithBrewery, Brewery } from "@/lib/types";
+import { beerStyleColor } from "@/lib/beer-style";
 import { BeerCard } from "./beer-card";
+import { BeerGlass } from "./beer-glass";
 import { Chip } from "../ui/chip";
 import { Button } from "../ui/button";
 import { cn } from "../ui/cn";
@@ -197,6 +200,35 @@ export function BeerCatalog({ beers, breweries }: { beers: BeerWithBrewery[]; br
 
   return (
     <div>
+      <section aria-labelledby="glasses-title" className="mb-10">
+        <h2 id="glasses-title" className="heading text-2xl md:text-3xl">
+          Какво ти се пие?
+        </h2>
+        <ul className="relative -mx-5 mt-5 flex snap-x scroll-px-5 gap-3 overflow-x-auto overflow-y-hidden px-5 py-1 md:mx-0 md:grid md:grid-cols-[repeat(auto-fit,minmax(8rem,1fr))] md:overflow-visible md:px-0">
+          {styles.map((s) => {
+            const active = filters.styles.includes(s);
+            const n = beers.filter((b) => b.style === s).length;
+            return (
+              <li key={s} className="w-32 shrink-0 snap-start md:w-auto">
+                <button
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => toggle("styles", s)}
+                  className={cn(
+                    "group flex w-full flex-col items-center rounded-[var(--radius-card)] px-3 pb-4 pt-5 transition",
+                    active ? "bg-accent text-on-accent" : "bg-surface text-fg hover:bg-surface-2",
+                  )}
+                >
+                  <BeerGlass color={beerStyleColor(s).beer} className="transition duration-300 group-hover:-rotate-6 group-hover:scale-105" />
+                  <span className="heading mt-3 text-sm">{s}</span>
+                  <span className={cn("text-xs font-bold", !active && "text-muted")}>{beersLabel(n)}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <label className="relative flex-1 lg:ml-auto lg:max-w-md">
           <span className="sr-only">Търси бира</span>
@@ -302,7 +334,7 @@ export function BeerCatalog({ beers, breweries }: { beers: BeerWithBrewery[]; br
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.3, delay: Math.min(i % PAGE, 6) * 0.03 }}
                 >
-                  <BeerCard beer={beer} priority={i < 3} />
+                  <BeerCard beer={beer} priority={i < 3} colorful />
                 </motion.li>
               ))}
             </ul>
