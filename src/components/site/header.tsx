@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
 import { Menu, Phone, X } from "lucide-react";
 import { useEffect, useState } from "react";
+import { Backdrop } from "./botanicals";
 import { NAV } from "./nav";
 import { Logo } from "./logo";
 import { ThemeToggle } from "./theme-toggle";
@@ -13,6 +14,37 @@ import { AccountLink } from "./account-link";
 import { buttonClass } from "../ui/button";
 import { cn } from "../ui/cn";
 import { telHref } from "@/lib/business";
+
+/** Foam on top of a filled menu glass or tile. */
+function Foam({ className }: { className?: string }) {
+  return (
+    <svg
+      aria-hidden
+      focusable="false"
+      viewBox="0 0 120 14"
+      preserveAspectRatio="none"
+      className={cn("pointer-events-none absolute inset-x-0 top-0 h-2 w-full fill-[#fff6e0]", className)}
+    >
+      <path d="M0 0H120V6C112 13 104 4 94 8S78 14 68 8S50 5 40 9S22 13 14 7S4 8 0 6Z" />
+    </svg>
+  );
+}
+
+/** The header ends in a wave, like the page heroes. The thin second layer has the page's colour. */
+function HeaderEdge() {
+  return (
+    <svg
+      aria-hidden
+      focusable="false"
+      viewBox="0 0 1440 28"
+      preserveAspectRatio="none"
+      className="pointer-events-none absolute inset-x-0 top-full -mt-px h-4 w-full lg:h-6"
+    >
+      <path className="fill-(--tone)" d="M0 0H1440V14C1270 32 1130 8 950 18S640 32 470 18S180 10 0 24Z" />
+      <path className="fill-header" d="M0 0H1440V8C1270 26 1130 2 950 12S640 26 470 12S180 4 0 18Z" />
+    </svg>
+  );
+}
 
 export function Header({ instagram, phone }: { instagram: string; phone: string }) {
   const pathname = usePathname();
@@ -38,29 +70,34 @@ export function Header({ instagram, phone }: { instagram: string; phone: string 
 
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
+  const tone = NAV.find((item) => isActive(item.href))?.tone ?? "amber";
+
   return (
-    <header className="sticky top-0 z-40 bg-header/95 text-header-fg backdrop-blur supports-[backdrop-filter]:bg-header/85">
+    <header data-tone={tone} className="sticky top-0 z-40 bg-header text-header-fg">
+      <HeaderEdge />
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-accent focus:px-4 focus:py-2 focus:text-on-accent"
       >
         Към съдържанието
       </a>
-      <div className="container-site flex h-[72px] items-center justify-between gap-4 lg:h-[88px]">
-        <Logo showName={false} markClassName="size-16 lg:size-[76px]" />
+      <div className="container-site relative z-10 flex h-[72px] items-center justify-between gap-4 lg:h-[88px]">
+        <Logo showName={false} className="self-start pt-1.5 lg:pt-2" markClassName="size-[76px] shadow-[0_6px_18px_-6px_rgb(0_0_0/0.6)] lg:size-[104px]" />
         <nav aria-label="Основна навигация" className="hidden lg:block">
-          <ul className="flex items-center gap-1 xl:gap-2">
-            {NAV.map((item) => (
-              <li key={item.href}>
+          <ul className="flex items-center gap-0.5 xl:gap-1.5">
+            {NAV.map(({ href, label, tone, icon: Icon }) => (
+              <li key={href}>
                 <Link
-                  href={item.href}
-                  aria-current={isActive(item.href) ? "page" : undefined}
-                  className={cn(
-                    "rounded-full px-3 py-2 text-[13px] font-extrabold uppercase tracking-[0.08em] transition hover:text-accent-text",
-                    isActive(item.href) && "text-accent-text",
-                  )}
+                  href={href}
+                  data-tone={tone}
+                  aria-current={isActive(href) ? "page" : undefined}
+                  className="nav-glass flex h-[68px] flex-col items-center justify-center gap-1 px-2 pt-2 text-[11px] font-extrabold uppercase tracking-[0.06em] xl:px-3 xl:text-[13px]"
                 >
-                  {item.label}
+                  <span aria-hidden className="nav-pour">
+                    <Foam />
+                  </span>
+                  <Icon className="size-5" strokeWidth={1.75} aria-hidden />
+                  {label}
                 </Link>
               </li>
             ))}
@@ -84,7 +121,7 @@ export function Header({ instagram, phone }: { instagram: string; phone: string 
             href={`https://www.instagram.com/${instagram}/`}
             target="_blank"
             rel="noopener noreferrer"
-            className="hidden size-11 place-items-center rounded-full transition hover:bg-white/10 sm:grid"
+            className="hidden size-11 place-items-center rounded-full transition hover:bg-white/10 sm:grid lg:hidden xl:grid"
             aria-label="Instagram"
           >
             <InstagramIcon className="size-5" />
@@ -118,35 +155,40 @@ export function Header({ instagram, phone }: { instagram: string; phone: string 
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12 }}
             transition={{ duration: 0.2 }}
-            className="absolute inset-x-0 top-full h-[calc(100dvh-72px)] overflow-y-auto bg-header px-5 pb-10 pt-4 lg:hidden"
+            className="absolute inset-x-0 top-full isolate h-[calc(100dvh-72px)] overflow-y-auto bg-header px-5 pb-10 pt-7 lg:hidden"
           >
-            <ul className="flex flex-col">
-              {NAV.map((item, i) => (
+            <Backdrop />
+            <ul className="grid grid-cols-2 gap-3">
+              {NAV.map(({ href, label, tone, icon: Icon }, i) => (
                 <motion.li
-                  key={item.href}
-                  initial={{ opacity: 0, x: -16 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: 0.03 * i }}
+                  key={href}
+                  className="first:col-span-2"
+                  initial={{ opacity: 0, y: 24 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.04 * i }}
                 >
                   <Link
-                    href={item.href}
-                    aria-current={isActive(item.href) ? "page" : undefined}
+                    href={href}
+                    data-tone={tone}
+                    aria-current={isActive(href) ? "page" : undefined}
                     className={cn(
-                      "block border-b border-white/10 py-4 font-display text-3xl font-black uppercase",
-                      isActive(item.href) && "text-accent-text",
+                      "tone-fill relative isolate flex h-[104px] flex-col justify-end overflow-hidden rounded-card px-3 py-4 transition active:scale-[0.98]",
+                      isActive(href) && "outline-[3px] outline-offset-2 outline-header-fg",
                     )}
                   >
-                    {item.label}
+                    <Foam className="h-3.5" />
+                    <Icon className="absolute -right-3 top-4 -z-10 size-24 -rotate-12 opacity-25" strokeWidth={1.25} aria-hidden />
+                    <span className="font-display text-[clamp(13px,4vw,17px)] font-black uppercase leading-tight">{label}</span>
                   </Link>
                 </motion.li>
               ))}
             </ul>
-            <div className="mt-8 flex flex-col gap-3">
+            <div className="mt-6 flex flex-col gap-3">
               <Link href="/reservations" className={buttonClass("primary", "lg")}>
                 Резервирай маса
               </Link>
               {phone && (
-                <a href={telHref(phone)} className={buttonClass("outline", "lg")}>
+                <a href={telHref(phone)} className={buttonClass("outline", "lg", "bg-header")}>
                   <Phone className="size-5" aria-hidden /> {phone}
                 </a>
               )}
@@ -154,7 +196,7 @@ export function Header({ instagram, phone }: { instagram: string; phone: string 
                 href={`https://www.instagram.com/${instagram}/`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={buttonClass("outline", "lg")}
+                className={buttonClass("outline", "lg", "bg-header")}
               >
                 <InstagramIcon className="size-5" /> @{instagram}
               </a>
