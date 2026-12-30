@@ -7,6 +7,7 @@
 :root,
 [data-theme="dark"] {
   --bg: #142d25;
+  --bg-page: #142d25;
   --surface: #244638;
   --surface-2: #2e5546;
   --border: #2f5243;
@@ -26,6 +27,7 @@
 
 [data-theme="light"] {
   --bg: #f4e8ce;
+  --bg-page: #f4e8ce;
   --surface: #fbf5e8;
   --surface-2: #eadbb8;
   --border: #dccba6;
@@ -45,6 +47,7 @@
 
 @theme inline {
   --color-bg: var(--bg);
+  --color-bg-page: var(--bg-page);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
   --color-line: var(--border);
@@ -279,4 +282,125 @@ html:not([data-age="ok"]):has([data-age-gate]) body {
  */
 .home-band:nth-child(even of .home-band) {
   border-image: conic-gradient(var(--band) 0 0) fill 0 / / 0 100vmax;
+}
+
+/*
+ * Inner pages: each one has its own tone from the colours of beer and hops.
+ * --tone is the fill, --tone-ink the text on it (at least 4.5:1).
+ */
+[data-tone="amber"] {
+  --tone: #d6a552;
+  --tone-ink: #142d25;
+}
+[data-tone="copper"] {
+  --tone: #984a24;
+  --tone-ink: #fff3dc;
+}
+[data-tone="red"] {
+  --tone: #8c2a1f;
+  --tone-ink: #fff3dc;
+}
+[data-tone="stout"] {
+  --tone: #4b2a19;
+  --tone-ink: #fff3dc;
+}
+[data-tone="hop"] {
+  --tone: #aeb84b;
+  --tone-ink: #142d25;
+}
+[data-tone="bottle"] {
+  --tone: #2b6656;
+  --tone-ink: #fff3dc;
+}
+
+/* Everything inside a filled block uses the tone's ink, so shared components stay readable on it. */
+.tone-fill {
+  --text: var(--tone-ink);
+  --text-muted: var(--tone-ink);
+  --accent-text: var(--tone-ink);
+  --surface: color-mix(in srgb, var(--tone-ink) 12%, var(--tone));
+  --surface-2: color-mix(in srgb, var(--tone-ink) 16%, var(--tone));
+  --border: color-mix(in srgb, var(--tone-ink) 30%, var(--tone));
+  background: var(--tone);
+  color: var(--tone-ink);
+}
+[data-tone="amber"].tone-fill,
+[data-tone="hop"].tone-fill {
+  --accent: #142d25;
+  --on-accent: #f4e8ce;
+}
+
+.hero-title {
+  font-family: var(--font-display);
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+  line-height: 0.98;
+  font-size: clamp(1.75rem, 8.2vw, 2.75rem);
+}
+@media (min-width: 768px) {
+  .hero-title {
+    font-size: clamp(2.25rem, 4.7vw, 4.5rem);
+  }
+}
+
+.hero-photo {
+  clip-path: url(#hero-pour-down);
+}
+@media (min-width: 768px) {
+  .hero-photo {
+    clip-path: url(#hero-pour);
+  }
+}
+
+/* The drawings fade in below the hero and out above the next section, so there is no hard seam. */
+.backdrop {
+  mask-image: linear-gradient(transparent, #000 14rem, #000 calc(100% - 9rem), transparent);
+}
+/* On phones the text runs over the drawings, so they step back. */
+@media (max-width: 767px) {
+  .backdrop > svg {
+    opacity: 0.4;
+  }
+}
+
+/* Soft light in the page's tone behind the drawings. */
+.backdrop-glow {
+  background:
+    radial-gradient(42rem 34rem at 100% 12rem, color-mix(in srgb, var(--tone) 42%, transparent), transparent 70%),
+    radial-gradient(38rem 40rem at 0 58rem, color-mix(in srgb, #8a9a3a 26%, transparent), transparent 70%),
+    radial-gradient(46rem 40rem at 100% 100%, color-mix(in srgb, var(--tone) 34%, transparent), transparent 70%);
+}
+
+.botanical-hop,
+.botanical-leaf,
+.botanical-grain {
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+.botanical-hop {
+  fill: color-mix(in srgb, #8fa03c 34%, var(--bg));
+  stroke: color-mix(in srgb, #b3c04e 55%, var(--bg));
+}
+.botanical-leaf {
+  fill: color-mix(in srgb, #5f7f3a 34%, var(--bg));
+  stroke: color-mix(in srgb, #b3c04e 45%, var(--bg));
+}
+.botanical-grain {
+  fill: color-mix(in srgb, #c89b50 34%, var(--bg));
+  stroke: color-mix(in srgb, #d8ae66 60%, var(--bg));
+}
+.botanical-line {
+  stroke: color-mix(in srgb, #c89b50 45%, var(--bg));
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+.botanical-contour {
+  stroke: color-mix(in srgb, var(--accent) 20%, var(--bg));
+  stroke-width: 1.25;
+}
+.botanical-bubbles {
+  fill: color-mix(in srgb, var(--accent) 12%, var(--bg));
+  stroke: color-mix(in srgb, var(--accent) 45%, var(--bg));
+  stroke-width: 1.5;
 }

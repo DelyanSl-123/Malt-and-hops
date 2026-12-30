@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Clock } from "lucide-react";
 import { sofiaParts } from "@/lib/format";
@@ -10,6 +10,7 @@ import type { BarEvent } from "@/lib/types";
 import { addDays, sofiaToday } from "@/lib/validation";
 import { buttonClass } from "../ui/button";
 import { cn } from "../ui/cn";
+import { TONES } from "./wave";
 import { DateBadge, EventMeta } from "./event-card";
 
 const MONTHS = ["Януари", "Февруари", "Март", "Април", "Май", "Юни", "Юли", "Август", "Септември", "Октомври", "Ноември", "Декември"];
@@ -42,6 +43,7 @@ export function EventsCalendar({ events }: { events: BarEvent[] }) {
 
   const firstDay = events[0] ? sofiaParts(events[0].starts_at).dateKey : (today ?? "2026-01-01");
   const [stripStart, setStripStart] = useState<string | null>(null);
+  const root = useRef<HTMLDivElement>(null);
   const [selected, setSelected] = useState<string | null>(null);
 
   const start = stripStart ?? (today && today <= firstDay ? today : firstDay);
@@ -61,7 +63,7 @@ export function EventsCalendar({ events }: { events: BarEvent[] }) {
   }
 
   return (
-    <div>
+    <div ref={root} className="scroll-mt-24">
       {months.length > 1 && (
         <div className="mb-6 flex flex-wrap gap-2 md:justify-end" role="group" aria-label="Месец">
           {months.map((m) => (
@@ -101,7 +103,7 @@ export function EventsCalendar({ events }: { events: BarEvent[] }) {
                     "flex h-[78px] w-full flex-col items-center justify-center rounded-2xl transition",
                     isSelected ? "bg-accent text-on-accent" : "bg-surface text-fg",
                     has && !isSelected && "hover:bg-surface-2",
-                    !has && "cursor-default opacity-60",
+                    !has && "cursor-default text-fg/50",
                   )}
                 >
                   <span className="text-[11px] font-extrabold tracking-[0.1em]">{WEEKDAYS[date.getUTCDay()]}</span>
@@ -158,18 +160,18 @@ export function EventsCalendar({ events }: { events: BarEvent[] }) {
       </AnimatePresence>
 
       {rest.length > 0 && (
-        <ul className="mt-14 grid gap-10 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
-          {rest.map((e) => (
+        <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+          {rest.map((e, i) => (
             <li key={e.id} id={e.slug} className="scroll-mt-28">
-              <button type="button" onClick={() => { setSelected(sofiaParts(e.starts_at).dateKey); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="group block w-full text-left">
-                <div className="relative aspect-[16/10] overflow-hidden rounded-[var(--radius-card)] bg-surface">
+              <button type="button" onClick={() => { setSelected(sofiaParts(e.starts_at).dateKey); root.current?.scrollIntoView({ behavior: "smooth" }); }} data-tone={TONES[i % TONES.length]} className="tone-fill group flex h-full w-full flex-col justify-start rounded-[var(--radius-panel)] p-3 pb-6 text-left transition hover:-translate-y-1">
+                <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[var(--radius-card)] bg-surface">
                   <Image src={e.image_url} alt="" fill sizes="(min-width: 1024px) 33vw, 90vw" className="object-cover transition duration-700 group-hover:scale-105" />
                   <div className="absolute left-3 top-3">
                     <DateBadge iso={e.starts_at} size="lg" />
                   </div>
                 </div>
-                <h3 className="heading mt-4 text-2xl group-hover:text-accent-text">{e.title}</h3>
-                <div className="mt-2">
+                <h3 className="heading mt-5 px-3 text-2xl">{e.title}</h3>
+                <div className="mt-2 px-3">
                   <EventMeta event={e} />
                 </div>
               </button>

@@ -46,6 +46,17 @@ test("beer menu filters by search and keeps filters in the URL", async ({ page }
   await expect(count).toContainText("от 1");
 });
 
+test("beer glasses filter the menu by style", async ({ page }) => {
+  await page.goto("/beers");
+  const glasses = page.getByRole("region", { name: "Какво ти се пие?" });
+  const stout = glasses.getByRole("button", { name: /Стаут/ });
+  await stout.click();
+  await expect(stout).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByTestId("results-count")).toContainText("от 2");
+  await stout.click();
+  await expect(page.getByTestId("results-count")).toContainText("от 12");
+});
+
 test("beer page shows price, ABV and IBU", async ({ page }) => {
   await page.goto("/beers/hmelna-burya");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Хмелна буря/);
