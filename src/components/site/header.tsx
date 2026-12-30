@@ -179,7 +179,7 @@ export function Header({ instagram, phone }: { instagram: string; phone: string 
             >
               <Bubbles />
               <ul className="flex flex-col">
-                {NAV.map(({ href, label, tone }, i) => (
+                {NAV.map(({ href, label, tone, icon: Icon }, i) => (
                   <motion.li
                     key={href}
                     data-tone={tone}
@@ -191,10 +191,21 @@ export function Header({ instagram, phone }: { instagram: string; phone: string 
                     <Link
                       href={href}
                       aria-current={isActive(href) ? "page" : undefined}
-                      className={cn("menu-row block py-4 font-display text-3xl font-black uppercase", isActive(href) && "text-accent-text")}
+                      className={cn("menu-row block py-4 font-display text-[clamp(1.5rem,7.7vw,1.875rem)] font-black leading-9 uppercase", isActive(href) && "text-accent-text")}
                     >
                       <span aria-hidden className="menu-pour" />
-                      <span className="menu-label">{label}</span>
+                      <span className="menu-label">
+                        <motion.span
+                          aria-hidden
+                          className="menu-icon"
+                          initial={{ scale: 0, rotate: -90 }}
+                          animate={{ scale: 1, rotate: 0 }}
+                          transition={{ type: "spring", stiffness: 300, damping: 14, delay: 0.15 + 0.06 * i }}
+                        >
+                          <Icon className="size-7" strokeWidth={1.75} />
+                        </motion.span>
+                        {label}
+                      </span>
                     </Link>
                     <motion.span
                       aria-hidden

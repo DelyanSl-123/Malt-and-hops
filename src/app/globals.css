@@ -450,11 +450,19 @@ html:not([data-age="ok"]):has([data-age-gate]) body {
   transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .menu-label {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.875rem;
   transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .menu-row:is(:active, :focus-visible) {
   color: var(--tone-ink);
+}
+.menu-icon {
+  color: var(--accent-text);
+}
+.menu-row:is(:active, :focus-visible) .menu-icon {
+  color: inherit;
 }
 .menu-row:is(:active, :focus-visible) .menu-pour {
   transform: none;
