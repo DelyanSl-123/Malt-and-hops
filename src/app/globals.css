@@ -308,6 +308,10 @@ html:not([data-age="ok"]):has([data-age-gate]) body {
   --tone: #aeb84b;
   --tone-ink: #142d25;
 }
+[data-tone="leaf"] {
+  --tone: #587230;
+  --tone-ink: #fff3dc;
+}
 [data-tone="bottle"] {
   --tone: #2b6656;
   --tone-ink: #fff3dc;
@@ -403,4 +407,90 @@ html:not([data-age="ok"]):has([data-age-gate]) body {
   fill: color-mix(in srgb, var(--accent) 12%, var(--bg));
   stroke: color-mix(in srgb, var(--accent) 45%, var(--bg));
   stroke-width: 1.5;
+}
+
+/*
+ * Main menu: every link is a small glass. On hover and focus it fills up with the page's tone,
+ * foam first; the current page stays full.
+ */
+.nav-glass {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 0.875rem 0.875rem 1.25rem 1.25rem;
+  transition: color 0.25s;
+}
+.nav-pour {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--tone);
+  transform: translateY(110%);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.nav-glass:is(:hover, :focus-visible, [aria-current="page"]) {
+  color: var(--tone-ink);
+}
+.nav-glass:is(:hover, :focus-visible, [aria-current="page"]) .nav-pour {
+  transform: none;
+}
+
+/* Mobile menu: a plain list. A tapped row fills with its page's tone and the label steps aside. */
+.menu-row {
+  position: relative;
+  isolation: isolate;
+}
+.menu-pour {
+  position: absolute;
+  inset: 0 -1.25rem;
+  z-index: -1;
+  background: var(--tone);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.menu-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.875rem;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.menu-row:is(:active, :focus-visible) {
+  color: var(--tone-ink);
+}
+.menu-icon {
+  color: var(--accent-text);
+}
+.menu-row:is(:active, :focus-visible) .menu-icon {
+  color: inherit;
+}
+.menu-row:is(:active, :focus-visible) .menu-pour {
+  transform: none;
+}
+.menu-row:is(:active, :focus-visible) .menu-label {
+  transform: translateX(0.75rem);
+}
+.menu-bubble {
+  position: absolute;
+  bottom: -2rem;
+  border-radius: 9999px;
+  border: 1.5px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  opacity: 0;
+  animation: menu-bubble linear infinite;
+}
+@keyframes menu-bubble {
+  15% {
+    opacity: 0.45;
+  }
+  50% {
+    transform: translate(10px, -45dvh);
+  }
+  80% {
+    opacity: 0.3;
+  }
+  to {
+    opacity: 0;
+    transform: translate(-6px, -95dvh);
+  }
 }

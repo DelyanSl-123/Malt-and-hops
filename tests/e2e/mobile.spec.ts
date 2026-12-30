@@ -80,3 +80,16 @@ test("profile icon goes straight to login, not through the menu", async ({ page 
   await expect(menu.getByRole("link", { name: "Кегове" })).toBeVisible();
   await expect(menu.getByRole("link", { name: /Вход|профил/i })).toHaveCount(0);
 });
+
+test("menu lists every page with its icon, without clipping at 320px and marks the current one", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto("/events");
+  await page.getByRole("button", { name: "Отвори менюто" }).click();
+  const menu = page.getByRole("navigation", { name: "Мобилна навигация" });
+  await expect(menu.locator('[aria-current="page"]')).toHaveText("Събития");
+  await expect(menu.locator("ul a")).toHaveCount(7);
+  await expect(menu.locator("ul a svg")).toHaveCount(7);
+  await expect
+    .poll(() => menu.locator(".menu-label").evaluateAll((els) => els.filter((e) => e.getBoundingClientRect().right > innerWidth - 16).length))
+    .toBe(0);
+});

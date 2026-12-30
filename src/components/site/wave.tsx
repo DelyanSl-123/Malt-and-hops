@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { cn } from "../ui/cn";
 
-export type Tone = "amber" | "copper" | "red" | "stout" | "hop" | "bottle";
+export type Tone = "amber" | "copper" | "red" | "stout" | "hop" | "leaf" | "bottle";
 
 /** Tones in the order lists cycle through them, so neighbours always differ. */
 export const TONES: Tone[] = ["copper", "bottle", "red", "stout"];
