@@ -56,10 +56,10 @@ export default async function AboutPage() {
               <div className="aspect-square w-full max-w-56 overflow-hidden rounded-2xl bg-black md:max-w-72">
                 <LogoVideo />
               </div>
-              <p className="mt-6 font-display text-2xl font-black uppercase leading-tight md:text-[2rem]">
-                Хмелко намига.
+              <p className="mt-6 font-display text-lg font-black uppercase leading-tight sm:text-2xl md:text-[2rem]">
+                Малц, хмел
                 <br />
-                Ти наздравяваш.
+                и добра компания.
               </p>
             </Reveal>
             <Reveal delay={0.1} className="relative min-h-[360px] overflow-hidden rounded-[var(--radius-panel)]">
