@@ -81,16 +81,14 @@ test("profile icon goes straight to login, not through the menu", async ({ page 
   await expect(menu.getByRole("link", { name: /Вход|профил/i })).toHaveCount(0);
 });
 
-test("menu labels fit in their tiles at 360px and the current page is marked", async ({ page }) => {
+test("menu lists every page without clipping at 360px and marks the current one", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await page.goto("/events");
   await page.getByRole("button", { name: "Отвори менюто" }).click();
   const menu = page.getByRole("navigation", { name: "Мобилна навигация" });
   await expect(menu.locator('[aria-current="page"]')).toHaveText("Събития");
-  const clipped = await menu.locator("ul a").evaluateAll((links) =>
-    links
-      .filter((a) => a.querySelector("span")!.getBoundingClientRect().right > a.getBoundingClientRect().right - 8 || a.querySelector("span")!.scrollWidth > a.querySelector("span")!.clientWidth)
-      .map((a) => a.textContent),
-  );
-  expect(clipped).toEqual([]);
+  await expect(menu.locator("ul a")).toHaveCount(7);
+  await expect
+    .poll(() => menu.locator(".menu-label").evaluateAll((els) => els.filter((e) => e.getBoundingClientRect().right > innerWidth - 16).length))
+    .toBe(0);
 });

@@ -2,10 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { Menu, Phone, X } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Backdrop } from "./botanicals";
 import { NAV } from "./nav";
 import { Logo } from "./logo";
 import { ThemeToggle } from "./theme-toggle";
@@ -27,6 +26,26 @@ function Foam({ className }: { className?: string }) {
     >
       <path d="M0 0H120V6C112 13 104 4 94 8S78 14 68 8S50 5 40 9S22 13 14 7S4 8 0 6Z" />
     </svg>
+  );
+}
+
+/** [left %, size px, seconds, delay] of the bubbles rising behind the mobile menu. */
+const BUBBLES = [
+  [8, 10, 9, 0], [20, 18, 12, 4], [34, 7, 8, 2], [48, 13, 11, 6], [60, 22, 14, 1],
+  [70, 8, 8, 5], [79, 15, 10, 3], [88, 26, 13, 7], [94, 9, 9, 1.5],
+] as const;
+
+function Bubbles() {
+  return (
+    <div aria-hidden className="pointer-events-none fixed inset-x-0 bottom-0 top-[72px] -z-10 overflow-hidden">
+      {BUBBLES.map(([left, size, duration, delay]) => (
+        <span
+          key={left}
+          className="menu-bubble"
+          style={{ left: `${left}%`, width: size, height: size, animationDuration: `${duration}s`, animationDelay: `${delay - 7}s` }}
+        />
+      ))}
+    </div>
   );
 }
 
@@ -146,64 +165,69 @@ export function Header({ instagram, phone }: { instagram: string; phone: string 
           </button>
         </div>
       </div>
-      <AnimatePresence>
-        {open && (
-          <motion.nav
-            id="mobile-menu"
-            aria-label="Мобилна навигация"
-            initial={{ opacity: 0, y: -12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -12 }}
-            transition={{ duration: 0.2 }}
-            className="absolute inset-x-0 top-full isolate h-[calc(100dvh-72px)] overflow-y-auto bg-header px-5 pb-10 pt-7 lg:hidden"
-          >
-            <Backdrop />
-            <ul className="grid grid-cols-2 gap-3">
-              {NAV.map(({ href, label, tone, icon: Icon }, i) => (
-                <motion.li
-                  key={href}
-                  className="first:col-span-2"
-                  initial={{ opacity: 0, y: 24 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.04 * i }}
-                >
-                  <Link
-                    href={href}
+      <MotionConfig reducedMotion="user">
+        <AnimatePresence>
+          {open && (
+            <motion.nav
+              id="mobile-menu"
+              aria-label="Мобилна навигация"
+              initial={{ opacity: 0, y: -12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.2 }}
+              className="absolute inset-x-0 top-full isolate h-[calc(100dvh-72px)] overflow-y-auto bg-header px-5 pb-10 pt-5 lg:hidden"
+            >
+              <Bubbles />
+              <ul className="flex flex-col">
+                {NAV.map(({ href, label, tone }, i) => (
+                  <motion.li
+                    key={href}
                     data-tone={tone}
-                    aria-current={isActive(href) ? "page" : undefined}
-                    className={cn(
-                      "tone-fill relative isolate flex h-[104px] flex-col justify-end overflow-hidden rounded-card px-3 py-4 transition active:scale-[0.98]",
-                      isActive(href) && "outline-[3px] outline-offset-2 outline-header-fg",
-                    )}
+                    className="relative"
+                    initial={{ opacity: 0, x: -56 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ type: "spring", stiffness: 260, damping: 20, delay: 0.06 * i }}
                   >
-                    <Foam className="h-3.5" />
-                    <Icon className="absolute -right-3 top-4 -z-10 size-24 -rotate-12 opacity-25" strokeWidth={1.25} aria-hidden />
-                    <span className="font-display text-[clamp(13px,4vw,17px)] font-black uppercase leading-tight">{label}</span>
-                  </Link>
-                </motion.li>
-              ))}
-            </ul>
-            <div className="mt-6 flex flex-col gap-3">
-              <Link href="/reservations" className={buttonClass("primary", "lg")}>
-                Резервирай маса
-              </Link>
-              {phone && (
-                <a href={telHref(phone)} className={buttonClass("outline", "lg", "bg-header")}>
-                  <Phone className="size-5" aria-hidden /> {phone}
+                    <Link
+                      href={href}
+                      aria-current={isActive(href) ? "page" : undefined}
+                      className={cn("menu-row block py-4 font-display text-3xl font-black uppercase", isActive(href) && "text-accent-text")}
+                    >
+                      <span aria-hidden className="menu-pour" />
+                      <span className="menu-label">{label}</span>
+                    </Link>
+                    <motion.span
+                      aria-hidden
+                      className="absolute inset-x-0 bottom-0 h-px origin-left bg-current/15"
+                      initial={{ scaleX: 0 }}
+                      animate={{ scaleX: 1 }}
+                      transition={{ duration: 0.5, delay: 0.1 + 0.06 * i }}
+                    />
+                  </motion.li>
+                ))}
+              </ul>
+              <div className="mt-6 flex flex-col gap-3">
+                <Link href="/reservations" className={buttonClass("primary", "lg")}>
+                  Резервирай маса
+                </Link>
+                {phone && (
+                  <a href={telHref(phone)} className={buttonClass("outline", "lg")}>
+                    <Phone className="size-5" aria-hidden /> {phone}
+                  </a>
+                )}
+                <a
+                  href={`https://www.instagram.com/${instagram}/`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={buttonClass("outline", "lg")}
+                >
+                  <InstagramIcon className="size-5" /> @{instagram}
                 </a>
-              )}
-              <a
-                href={`https://www.instagram.com/${instagram}/`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={buttonClass("outline", "lg", "bg-header")}
-              >
-                <InstagramIcon className="size-5" /> @{instagram}
-              </a>
-            </div>
-          </motion.nav>
-        )}
-      </AnimatePresence>
+              </div>
+            </motion.nav>
+          )}
+        </AnimatePresence>
+      </MotionConfig>
     </header>
   );
 }
